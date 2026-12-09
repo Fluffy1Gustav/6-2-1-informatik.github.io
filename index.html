@@ -615,7 +615,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>🂡 Karten</h3><p>Schätze, ob die nächste Karte höher oder niedriger ist.</p><button onclick="openGame('highlow')">Spielen</button></article>
  <article class="card"><h3>♟️ Schach</h3><p>Spiele Schach zu zweit mit legalen Zügen.</p><button onclick="openGame('chess')">Spielen</button></article>
  <article class="card"><h3>💎 Mines</h3><p>Finde sichere Felder und sammle Punkte – ohne Einsätze.</p><button onclick="openGame('mines')">Spielen</button></article>
- <article class="card"><h3>🎰 Slots</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎰 Slots')">Öffnen</button></article>
+ <article class="card"><h3>🧩 Symbol-Mix</h3><p>Ordne Symbole in die richtige Reihenfolge – ein kleines Denkspiel.</p><button onclick="openGame('symbolmix')">Spielen</button></article>
  <article class="card"><h3>🎟️ Lose</h3><p>Kostenlose Rubbel-Demo ohne Einsätze.</p><button onclick="openComingSoon('🎟️ Lose')">Öffnen</button></article>
  <article class="card"><h3>⚔️ Arena</h3><p>Baue deine eigene Arena.</p><button onclick="openComingSoon('⚔️ Arena')">Öffnen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichnen und kreativ sein.</p><button onclick="openComingSoon('🎨 Kritzel-Battle')">Öffnen</button></article>
@@ -823,6 +823,17 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <p id="minesStatus" class="message" role="status">Starte eine Runde und suche sichere Felder!</p>
  <p class="stats" style="text-align:center">Punkte: <b id="minesScore">0</b> · Rekord: <b id="minesBest">0</b></p>
  <button onclick="startMines()">Neue Runde</button>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="symbolmix" class="panel game">
+ <h2>🧩 Symbol-Mix</h2>
+ <p>Merke dir die Symbolfolge und tippe sie anschließend in derselben Reihenfolge an. Jede Runde wird länger.</p>
+ <div id="symbolSequence" style="font-size:clamp(28px,7vw,46px);text-align:center;letter-spacing:8px;min-height:64px;padding:12px;background:var(--card);border-radius:12px;margin:12px 0">Bereit?</div>
+ <div id="symbolChoices" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:12px auto"></div>
+ <p id="symbolStatus" class="message" role="status">Starte und merke dir die Folge!</p>
+ <p class="stats" style="text-align:center">Runde: <b id="symbolRound">0</b> · Rekord: <b id="symbolBest">0</b></p>
+ <button id="symbolStart" onclick="startSymbolMix()">Starten</button>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
@@ -1317,6 +1328,59 @@ function guessHighLow(direction){
  save();
 }
 
+/* SYMBOL-MIX – Merkspiel ohne Einsätze oder Zufallsgewinne */
+const symbolItems=['🍀','⭐','🍎','🌙'];
+let symbolPattern=[],symbolInput=[],symbolRound=0,symbolBest=Number(data.symbolBest)||0,symbolAccepting=false;
+function startSymbolMix(){
+ symbolPattern=[];symbolInput=[];symbolRound=0;
+ document.getElementById('symbolBest').textContent=symbolBest;
+ document.getElementById('symbolStart').disabled=true;
+ nextSymbolRound();
+}
+function nextSymbolRound(){
+ symbolRound++;
+ symbolInput=[];
+ symbolPattern.push(symbolItems[Math.floor(Math.random()*symbolItems.length)]);
+ document.getElementById('symbolRound').textContent=symbolRound;
+ document.getElementById('symbolStatus').textContent='Merke dir die Folge!';
+ document.getElementById('symbolSequence').textContent=symbolPattern.join(' ');
+ symbolAccepting=false;
+ renderSymbolChoices(false);
+ window.setTimeout(()=>{
+  document.getElementById('symbolSequence').textContent='? '.repeat(symbolPattern.length);
+  document.getElementById('symbolStatus').textContent='Jetzt bist du dran – tippe die Folge nach!';
+  symbolAccepting=true;renderSymbolChoices(true);
+ },Math.min(4500,1200+symbolPattern.length*350));
+}
+function renderSymbolChoices(enabled){
+ const box=document.getElementById('symbolChoices');box.innerHTML='';
+ symbolItems.forEach(symbol=>{
+  const b=document.createElement('button');b.type='button';b.textContent=symbol;
+  b.disabled=!enabled;
+  b.style.cssText='font-size:32px;min-height:66px;border-radius:12px;border:2px solid #8794aa;background:#35445d;color:white;cursor:pointer';
+  b.onclick=()=>guessSymbol(symbol);box.appendChild(b);
+ });
+}
+function guessSymbol(symbol){
+ if(!symbolAccepting)return;
+ const index=symbolInput.length;
+ if(symbolPattern[index]!==symbol){
+  symbolAccepting=false;
+  document.getElementById('symbolStatus').textContent='Fast geschafft! Du hast Runde '+(symbolRound-1)+' geschafft. Starte für einen neuen Versuch.';
+  if(symbolRound-1>symbolBest){symbolBest=symbolRound-1;data.symbolBest=symbolBest;save();}
+  document.getElementById('symbolBest').textContent=symbolBest;
+  document.getElementById('symbolStart').disabled=false;
+  renderSymbolChoices(false);return;
+ }
+ symbolInput.push(symbol);
+ document.getElementById('symbolSequence').textContent=symbolInput.join(' ');
+ if(symbolInput.length===symbolPattern.length){
+  symbolAccepting=false;
+  document.getElementById('symbolStatus').textContent='Richtig! Die nächste Runde wird länger.';
+  window.setTimeout(nextSymbolRound,700);
+ }
+}
+
 /* MINES – kostenloses Punkte-Minispiel ohne Einsätze */
 let minesSet=new Set(),minesOpened=new Set(),minesActive=false,minesScore=0;
 function startMines(){
@@ -1442,6 +1506,7 @@ function openGame(id){
  document.getElementById(id).classList.add('active');
  if(id==='plinko'){drawPlinkoBoard();updatePlinkoStats();}
  if(id==='mines'){document.getElementById('minesBest').textContent=Number(data.minesBest)||0;startMines();}
+ if(id==='symbolmix'){document.getElementById('symbolBest').textContent=Number(data.symbolBest)||0;}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
