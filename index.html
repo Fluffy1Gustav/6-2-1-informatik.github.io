@@ -31,6 +31,39 @@ header{
  border-bottom:1px solid #806326;
  background:linear-gradient(180deg,#17130b,#090909);
 }
+header{position:relative;padding-left:76px;padding-right:76px}
+.profile-open{
+ position:absolute;right:18px;top:50%;transform:translateY(-50%);
+ width:48px;height:48px;padding:3px;margin:0;border-radius:50%;
+ border:2px solid var(--gold);background:#201b10;color:var(--gold);
+ display:grid;place-items:center;font-size:23px;overflow:hidden;
+}
+.profile-open img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-modal{
+ display:none;position:fixed;inset:0;z-index:1000;
+ align-items:center;justify-content:center;padding:18px;
+ background:#000b;
+}
+.profile-modal.open{display:flex}
+.profile-box{
+ width:min(100%,390px);padding:24px;text-align:center;
+ background:#171717;border:1px solid var(--gold2);
+ border-radius:18px;box-shadow:0 18px 60px #000b;
+}
+.profile-preview{
+ width:112px;height:112px;margin:8px auto 16px;border-radius:50%;
+ display:grid;place-items:center;overflow:hidden;
+ background:#292315;border:3px solid var(--gold);font-size:52px;
+}
+.profile-preview img{width:100%;height:100%;object-fit:cover}
+.profile-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.profile-actions button{margin:4px}
+.profile-hint{font-size:12px;color:var(--muted);line-height:1.4}
+@media(max-width:500px){
+ header{padding:18px 64px}
+ header p{font-size:12px}
+ .profile-open{right:12px;width:42px;height:42px}
+}
 .logo{
  font-size:clamp(27px,5vw,38px);
  font-weight:900;
@@ -466,7 +499,28 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 <header>
  <div class="logo">7-1-3 ARCADE</div>
  <p>Deine Game Lounge · Spiele nur zum Spaß mit virtuellen Punkten</p>
+ <button class="profile-open" type="button" onclick="openProfile()" aria-label="Profil öffnen" title="Profil öffnen">
+  <span id="headerAvatarFallback">👤</span>
+  <img id="headerAvatar" alt="Profilbild" style="display:none">
+ </button>
 </header>
+
+<div id="profileModal" class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle" onclick="if(event.target===this)closeProfile()">
+ <div class="profile-box">
+  <h2 id="profileTitle">Dein Profil</h2>
+  <div class="profile-preview" id="profilePreview"><span>👤</span></div>
+  <h3 id="profileName">Spieler</h3>
+  <p class="profile-hint">Wähle ein Bild von deinem Gerät. Es wird in deinem Spielstand gespeichert.</p>
+  <input id="profileImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="changeProfileImage(event)" style="display:none">
+  <div class="profile-actions">
+   <button type="button" onclick="document.getElementById('profileImageInput').click()">Bild ändern</button>
+   <button type="button" class="switch-button" onclick="removeProfileImage()">Bild entfernen</button>
+  </div>
+  <p class="profile-hint">Am besten ein quadratisches Bild bis 500 KB.</p>
+  <button type="button" onclick="closeProfile()">Fertig</button>
+  <div class="message" id="profileImageMessage"></div>
+ </div>
+</div>
 
 <main>
 
@@ -932,6 +986,7 @@ function update(){
  document.getElementById('coins').textContent=fmt(data.coins);
  document.getElementById('welcomeName').textContent=data.name||'Spieler';
  if(document.getElementById('username'))document.getElementById('username').value=data.name||'';
+ updateProfileUI();
 
  document.getElementById('bjWins').textContent=data.wins;
  document.getElementById('snacks').textContent=data.snacks;
@@ -941,6 +996,64 @@ function update(){
  document.getElementById('statsSnacks').textContent=data.snacks;
 
  renderTycoon();
+}
+
+function openProfile(){
+ updateProfileUI();
+ document.getElementById('profileImageMessage').textContent='';
+ document.getElementById('profileModal').classList.add('open');
+}
+function closeProfile(){
+ document.getElementById('profileModal').classList.remove('open');
+}
+function updateProfileUI(){
+ const avatar=data.avatar||'';
+ const headerImage=document.getElementById('headerAvatar');
+ const fallback=document.getElementById('headerAvatarFallback');
+ const preview=document.getElementById('profilePreview');
+ if(headerImage){
+  headerImage.src=avatar;
+  headerImage.style.display=avatar?'block':'none';
+ }
+ if(fallback)fallback.style.display=avatar?'none':'block';
+ if(preview)preview.innerHTML=avatar
+  ? '<img src="'+avatar+'" alt="Dein Profilbild">'
+  : '<span>👤</span>';
+ const name=document.getElementById('profileName');
+ if(name)name.textContent=data.name||'Spieler';
+}
+function changeProfileImage(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+  document.getElementById('profileImageMessage').textContent='Bitte nutze JPG, PNG, WEBP oder GIF.';
+  event.target.value='';
+  return;
+ }
+ if(file.size>500*1024){
+  document.getElementById('profileImageMessage').textContent='Das Bild ist zu groß. Maximal 500 KB.';
+  event.target.value='';
+  return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+  data.avatar=String(reader.result||'');
+  save();
+  updateProfileUI();
+  document.getElementById('profileImageMessage').textContent='Profilbild gespeichert!';
+  event.target.value='';
+ };
+ reader.onerror=()=>{
+  document.getElementById('profileImageMessage').textContent='Das Bild konnte nicht geladen werden.';
+  event.target.value='';
+ };
+ reader.readAsDataURL(file);
+}
+function removeProfileImage(){
+ data.avatar='';
+ save();
+ updateProfileUI();
+ document.getElementById('profileImageMessage').textContent='Profilbild entfernt.';
 }
 
 function saveName(){
