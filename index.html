@@ -508,6 +508,50 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 .plinko-settings select{width:100%;padding:10px;border-radius:8px;background:#101010;color:#fff;border:1px solid #806326}
 .plinko-toggle{width:100%;margin:0;padding:9px}
 @media(max-width:520px){.plinko-settings{grid-template-columns:1fr}}
+
+/* ARCADE UI REFRESH */
+:root{--bg:#080b12;--panel:#111827;--panel2:#172235;--gold:#f3c969;--gold2:#bd9135;--text:#f4f6fb;--muted:#aab5c7;--line:#29364b;--glow:#f3c96924}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#25334d 0,transparent 38%),radial-gradient(ellipse at 100% 18%,#302414 0,transparent 30%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.1px}
+header{background:linear-gradient(135deg,#141d2cF2,#17130df2);border-bottom:1px solid #6f592d;box-shadow:0 12px 35px #0005;backdrop-filter:blur(14px)}
+main{max-width:1180px;padding:24px clamp(12px,3vw,28px) 50px}
+.logo{text-shadow:0 0 28px #e8bd5440;letter-spacing:clamp(1px,.35vw,4px)}
+h2{font-size:clamp(21px,3vw,27px);letter-spacing:-.4px}
+.panel,.card,.balance,.blackjack-game,.plinko-wrap,.build-menu{box-shadow:0 12px 32px #0003}
+.panel{background:linear-gradient(145deg,#151f30,#101722);border-color:#2b3a50;border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.balance{position:relative;overflow:hidden;background:linear-gradient(120deg,#292315,#172235 85%);border:1px solid #8b713b;border-radius:20px;text-align:left;padding:22px 26px}
+.balance:after{content:"";position:absolute;width:190px;height:190px;right:-60px;top:-85px;border:1px solid #f3c96935;border-radius:50%;box-shadow:0 0 0 22px #f3c96909,0 0 0 46px #f3c96907;pointer-events:none}
+.balance strong{font-size:clamp(29px,5vw,39px);text-shadow:0 0 24px #f3c96935}
+.card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#192438,#111827 75%);border:1px solid #2d3d54;border-radius:18px;padding:20px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .2s}
+.card:hover{transform:translateY(-5px);border-color:#b89146;box-shadow:0 18px 36px #0006,0 0 0 1px #e8bd5418}
+.card:hover:before{opacity:1}
+.card h3{font-size:20px;line-height:1.3}
+.card p{color:#bdc7d7;min-height:52px;font-size:14px}
+button{border-radius:11px;transition:transform .16s ease,filter .16s ease,background .16s ease,box-shadow .16s ease;box-shadow:0 4px 12px #0002}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 7px 18px #0004}
+button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f3c969aa;outline-offset:3px}
+input,select,textarea{background:#0b1220!important;border:1px solid #394963!important;color:#f4f6fb!important;border-radius:11px!important}
+input::placeholder,textarea::placeholder{color:#8390a5}
+.game{scroll-margin-top:18px}
+.game.active{animation:gameEnter .24s ease-out}
+@keyframes gameEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.message{padding:9px 12px;border-radius:10px;background:#f3c96912}
+.stats{color:#aab5c7}
+.games{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.game-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:14px;background:#111a29;border:1px solid #2a394f;border-radius:16px}
+.game-tools input{flex:1;min-width:min(100%,220px);width:auto;max-width:420px}
+.game-filters{display:flex;gap:7px;flex-wrap:wrap}
+.game-filters button{margin:0;padding:9px 13px;background:#202c40;color:#dce5f3;border:1px solid #394963;font-size:13px}
+.game-filters button.active{background:var(--gold);color:#17130a;border-color:var(--gold)}
+#gameCount{white-space:nowrap;color:#aab5c7;font-size:12px}
+.profile-box,.login-card{background:linear-gradient(145deg,#192438,#101722);border:1px solid #8b713b}
+.bj-table{box-shadow:inset 0 0 35px #001c10,0 12px 28px #0007}
+.plinko-wrap{background:linear-gradient(145deg,#182338,#101722);border-color:#394963}
+@media(max-width:600px){main{padding-top:14px}.balance{text-align:center;padding:18px}.game-tools{align-items:stretch}.game-tools input{max-width:none;width:100%}.game-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.game-filters button{width:100%}.card{padding:17px}.card p{min-height:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 
@@ -586,7 +630,18 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 
 <h2>🎮 Spiele</h2>
 
-<section class="games">
+<div class="game-tools" aria-label="Spiele durchsuchen und filtern">
+ <input id="gameSearch" type="search" placeholder="🔎 Spiel suchen …" aria-label="Spiele suchen" oninput="filterArcadeGames()">
+ <div class="game-filters" role="group" aria-label="Spielekategorie">
+  <button type="button" class="active" data-game-filter="all" onclick="setGameFilter('all',this)">Alle</button>
+  <button type="button" data-game-filter="brain" onclick="setGameFilter('brain',this)">🧠 Denkspiele</button>
+  <button type="button" data-game-filter="creative" onclick="setGameFilter('creative',this)">🎨 Kreativ</button>
+  <button type="button" data-game-filter="build" onclick="setGameFilter('build',this)">🏝️ Aufbau</button>
+  <button type="button" data-game-filter="action" onclick="setGameFilter('action',this)">⚡ Action</button>
+ </div>
+ <span id="gameCount" aria-live="polite">Alle Spiele</span>
+</div>
+<section class="games" id="arcadeGames">
  <article class="card">
   <h3>🃏 Blackjack</h3>
   <p>Spiele eine Kartenrunde gegen den Dealer. Sammle Punkte und knacke 21!</p>
@@ -2576,6 +2631,46 @@ window.updateIsland3D(
  window.getPlotBuildings?.()||{},
  window.getSelectedPlot?.()??null
 );
+</script>
+
+
+<script>
+let activeArcadeFilter='all';
+function setGameFilter(filter,button){
+ activeArcadeFilter=filter;
+ document.querySelectorAll('[data-game-filter]').forEach(item=>item.classList.toggle('active',item===button));
+ filterArcadeGames();
+}
+function filterArcadeGames(){
+ const query=(document.getElementById('gameSearch')?.value||'').trim().toLocaleLowerCase('de');
+ const cards=[...document.querySelectorAll('#arcadeGames .card')];
+ let shown=0;
+ const groups={
+  brain:['blackjack','karten','schach','mines','symbol-mix','symbol-suche','höher','tiefer','denk'],
+  creative:['kritzel','arena-baukasten','zeichnen','kreativ','baukasten'],
+  build:['tycoon','raccoon','insel','aufbau','burg'],
+  action:['plinko','burgwache','reaktion','schnell']
+ };
+ cards.forEach(card=>{
+  const text=card.innerText.toLocaleLowerCase('de');
+  const matchesQuery=!query||text.includes(query);
+  const matchesGroup=activeArcadeFilter==='all'||groups[activeArcadeFilter].some(word=>text.includes(word));
+  const visible=matchesQuery&&matchesGroup;
+  card.hidden=!visible;
+  if(visible)shown++;
+ });
+ const count=document.getElementById('gameCount');
+ if(count)count.textContent=shown+' von '+cards.length+' Spielen';
+ const empty=document.getElementById('noGamesFound');
+ if(empty)empty.remove();
+ if(!shown){
+  const note=document.createElement('p');
+  note.id='noGamesFound';note.className='stats';note.style.cssText='grid-column:1/-1;text-align:center;padding:28px 12px;background:#111a29;border:1px dashed #394963;border-radius:14px';
+  note.textContent='Keine passenden Spiele gefunden. Ändere den Suchbegriff oder wähle „Alle“.';
+  document.getElementById('arcadeGames')?.append(note);
+ }
+}
+document.addEventListener('DOMContentLoaded',filterArcadeGames);
 </script>
 
 </body>
