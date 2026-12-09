@@ -613,7 +613,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  </article>
  <article class="card"><h3>🎡 Roulette</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎡 Roulette')">Öffnen</button></article>
  <article class="card"><h3>🂡 Karten</h3><p>Schätze, ob die nächste Karte höher oder niedriger ist.</p><button onclick="openGame('highlow')">Spielen</button></article>
- <article class="card"><h3>♟️ Schach</h3><p>Strategisches Brettspiel.</p><button onclick="openComingSoon('♟️ Schach')">Öffnen</button></article>
+ <article class="card"><h3>♟️ Schach</h3><p>Spiele Schach zu zweit mit legalen Zügen.</p><button onclick="openGame('chess')">Spielen</button></article>
  <article class="card"><h3>💎 Mines</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('💎 Mines')">Öffnen</button></article>
  <article class="card"><h3>🎰 Slots</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎰 Slots')">Öffnen</button></article>
  <article class="card"><h3>🎟️ Lose</h3><p>Kostenlose Rubbel-Demo ohne Einsätze.</p><button onclick="openComingSoon('🎟️ Lose')">Öffnen</button></article>
@@ -800,6 +800,18 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
+<section id="chess" class="panel game">
+ <h2>♟️ Schach</h2>
+ <p class="stats">Lokales Spiel für zwei Personen auf demselben Gerät. Weiß beginnt.</p>
+ <div id="chessBoard" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,520px);margin:18px auto;border:4px solid #6b4b32;border-radius:8px;overflow:hidden;aspect-ratio:1"></div>
+ <p id="chessStatus" class="message" role="status">Weiß ist am Zug.</p>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+  <button onclick="resetChess()">Neue Partie</button>
+  <button onclick="undoChessMove()">Zug zurücknehmen</button>
+ </div>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
 <section id="comingSoon" class="panel game">
  <h2 id="comingSoonTitle">Spiel</h2>
  <p>Dieser Bereich ist in Entwicklung und wird nach und nach ergänzt.</p>
@@ -826,6 +838,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/cjs/chess.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='ggCasinoArcade_v2';
@@ -1288,6 +1301,66 @@ function guessHighLow(direction){
  document.getElementById('hlStreak').textContent=highLowStreak;
  document.getElementById('hlBest').textContent=Number(data.highLowBest)||0;
  save();
+}
+
+/* SCHACH – legale Züge über chess.js */
+let chessGame=null;
+let chessSelected=null;
+let chessTargets=[];
+const chessSymbols={
+ w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},
+ b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}
+};
+function initChess(){
+ if(!window.Chess){document.getElementById('chessStatus').textContent='Schach-Regeln konnten nicht geladen werden. Bitte Seite neu laden.';return;}
+ chessGame=new window.Chess();
+ chessSelected=null;chessTargets=[];
+ renderChess();
+}
+function renderChess(){
+ const board=document.getElementById('chessBoard');
+ if(!board||!chessGame)return;
+ board.innerHTML='';
+ const position=chessGame.board();
+ position.forEach((row,r)=>row.forEach((piece,c)=>{
+  const square=String.fromCharCode(97+c)+(8-r);
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=piece?chessSymbols[piece.color][piece.type]:'';
+  button.setAttribute('aria-label',square+(piece?' '+piece.type:''));
+  button.style.cssText='padding:0;border:0;border-radius:0;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(22px,5vw,44px);line-height:1;cursor:pointer;color:'+(piece&&piece.color==='b'?'#171717':'#fff')+';background:'+((r+c)%2===0?'#ead9b8':'#8b6245')+';';
+  if(square===chessSelected)button.style.background='#d5b64b';
+  if(chessTargets.includes(square))button.style.boxShadow='inset 0 0 0 4px #4eaa66';
+  button.onclick=()=>clickChessSquare(square);
+  board.appendChild(button);
+ }));
+ let status=chessGame.turn()==='w'?'Weiß ist am Zug.':'Schwarz ist am Zug.';
+ if(chessGame.isCheckmate())status='Schachmatt! '+(chessGame.turn()==='w'?'Schwarz':'Weiß')+' gewinnt.';
+ else if(chessGame.isDraw())status='Unentschieden – Partie beendet.';
+ else if(chessGame.isCheck())status+=' Schach!';
+ document.getElementById('chessStatus').textContent=status;
+}
+function clickChessSquare(square){
+ if(!chessGame||chessGame.isGameOver())return;
+ const piece=chessGame.get(square);
+ if(chessSelected&&chessTargets.includes(square)){
+  try{
+   chessGame.move({from:chessSelected,to:square,promotion:'q'});
+  }catch(e){}
+  chessSelected=null;chessTargets=[];renderChess();return;
+ }
+ if(piece&&piece.color===chessGame.turn()){
+  chessSelected=square;
+  chessTargets=chessGame.moves({square, verbose:true}).map(move=>move.to);
+ }else{
+  chessSelected=null;chessTargets=[];
+ }
+ renderChess();
+}
+function resetChess(){initChess();}
+function undoChessMove(){
+ if(!chessGame)return;
+ chessGame.undo();chessSelected=null;chessTargets=[];renderChess();
 }
 
 function openComingSoon(title){
