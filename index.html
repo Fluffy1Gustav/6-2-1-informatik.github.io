@@ -3327,7 +3327,7 @@ function formatManagerTime(ms){
  return h+'h '+String(m).padStart(2,'0')+'m '+String(sec).padStart(2,'0')+'s';
 }
 function managerUnlockCost(b){return Math.max(1000,Math.round(b.price*.25));}
-function unlockOrActivateManager(id){
+function unlockOrActivateManager(id,stayOnDetail=false){
  const b=buildings.find(x=>x.id===id);if(!b)return;
  if(!(data.buildings[id]||0)){document.getElementById('tycoonMessage').textContent='Baue zuerst '+b.name+'.';return;}
  const manager=managerFor(id),cost=managerUnlockCost(b);
@@ -3335,7 +3335,7 @@ function unlockOrActivateManager(id){
  if(!manager.unlocked)data.islandCoins-=cost;
  data.managers[id]={unlocked:true,activeUntil:Date.now()+8*60*60*1000};
  document.getElementById('tycoonMessage').textContent=b.name+'-Manager ist für 8 Stunden aktiv.';
- save();setTycoonTab('manager');
+ save();if(stayOnDetail){renderTycoon(true);renderBuildingDetails(selectedPlot);}else setTycoonTab('manager');
 }
 function renderManagerTab(){
  const el=document.getElementById('tycoonManagerList');if(!el)return;
