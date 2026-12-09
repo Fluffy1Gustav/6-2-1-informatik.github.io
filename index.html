@@ -3093,34 +3093,21 @@ function selectPlot(index){
  if(window.updateIsland3D)window.updateIsland3D(data.plotBuildings,selectedPlot);
 }
 function renderBuildingDetails(index){
- const id=data.plotBuildings[index];
- const b=buildings.find(item=>item.id===id);
- const panel=document.getElementById('buildingDetails');
+ const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id),panel=document.getElementById('buildingDetails');
  if(!b||!panel)return;
- const level=buildingUpgradeLevel(index);
- const current=buildingIncome(index)*residentMultiplier();
- const next=level<13?b.income*.1*residentMultiplier():0;
- const upgradeCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level));
- const refund=Math.floor(b.price*.5);
- const bakeryManager=id==='cafe'?`
-  <div class="tycoon-manager">
-   <div><b>Bäckerei-Manager</b><small>Ein Manager sammelt für alle Bäckerei-Gebäude. Lager: ${compactMoney(data.bakeryStorage)} / ${compactMoney(5400)}</small></div>
-   <button onclick="hireBakeryManager()" ${data.bakeryManager?'disabled':''}>${data.bakeryManager?'Eingestellt':'Manager · '+compactMoney(2310)}</button>
-  </div>`: '';
- panel.innerHTML=`
-  <div class="building-detail-head"><span class="build-eyebrow">GEBÄUDEVERWALTUNG</span><h3>${b.name}</h3><span>Grundstück ${Number(index)+1} · Stufe ${level+1}</span></div>
-  <div class="building-detail-stats">
-   <div><strong>${compactMoney(current)}/s</strong><small>Einkommen</small></div>
-   <div><strong>${level<13?'+'+compactMoney(next)+'/s':'MAX.'}</strong><small>Nächste Stufe</small></div>
-  </div>
-  <div class="upgrade-progress"><span>Bis Einkommen ×2,3</span><strong>×${(1+level*.1).toFixed(1).replace('.',',')} / ×2,3</strong></div>
-  <div class="upgrade-track"><i style="width:${(level/13)*100}%"></i></div>
-  <div class="building-detail-actions">
-   <button onclick="upgradeBuilding(${index})" ${level>=13||data.islandCoins+pendingTycoon()<upgradeCost?'disabled':''}>Verbessern · ${compactMoney(upgradeCost)}</button>
-   <button class="demolish-button" onclick="demolishBuilding(${index})">Gebäude abreißen · ${compactMoney(refund)} zurück</button>
-  </div>
-  ${bakeryManager}
- `;
+ const level=buildingUpgradeLevel(index),current=effectiveBuildingIncome(index);
+ const next=level<13?b.income*.1*residentMultiplier()*prestigeMultiplier():0;
+ const upgradeCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level)),refund=Math.floor(b.price*.5);
+ const storage=Number(data.plotStorage[index])||0,m=managerFor(id);
+ const managerText=managerIsActive(id)?'Manager aktiv · '+formatManagerTime(m.activeUntil-Date.now()):m.unlocked?'Manager freigeschaltet · inaktiv':'Kein Manager aktiv';
+ panel.innerHTML='<div class="building-detail-head"><span class="build-eyebrow">GEBÄUDEVERWALTUNG</span><h3>'+b.name+'</h3><span>Grundstück '+(Number(index)+1)+' · Stufe '+(level+1)+'</span></div>'+
+ '<div class="building-detail-stats"><div><strong>'+compactMoney(current)+'/s</strong><small>Einkommen</small></div><div><strong>'+(level<13?'+'+compactMoney(next)+'/s':'MAX.')+'</strong><small>Nächste Stufe</small></div></div>'+
+ '<div class="tycoon-storage">Gebäudelager: <strong>'+compactMoney(storage)+'</strong></div>'+
+ '<div class="tycoon-action-row"><button onclick="collectBuilding('+index+')" '+(storage<=0?'disabled':'')+'>Gebäude-Lager einsammeln</button></div>'+
+ '<div class="tycoon-tag '+(managerIsActive(id)?'live':'')+'">'+managerText+'</div>'+
+ '<div class="upgrade-progress"><span>Bis Einkommen ×2,3</span><strong>×'+(1+level*.1).toFixed(1).replace('.',',')+' / ×2,3</strong></div>'+
+ '<div class="upgrade-track"><i style="width:'+(level/13)*100+'%"></i></div>'+
+ '<div class="building-detail-actions"><button onclick="upgradeBuilding('+index+')" '+(level>=13||data.islandCoins<upgradeCost?'disabled':'')+'>Verbessern · '+compactMoney(upgradeCost)+'</button><button class="demolish-button" onclick="demolishBuilding('+index+')">Gebäude abreißen · '+compactMoney(refund)+' zurück</button></div>';
 }
 
 window.selectPlot=selectPlot;
@@ -3152,8 +3139,7 @@ function buyBuilding(id){
  const owned=data.buildings[id]||0;
  const price=b.price;
 
- const earned=pendingTycoon();
- const available=data.islandCoins+earned;
+ const available=data.islandCoins;
 
  if(available<price){
   document.getElementById('tycoonMessage').textContent=
@@ -3162,10 +3148,10 @@ function buyBuilding(id){
  }
 
  data.islandCoins=available-price;
- data.lastCollect=Date.now();
 
  data.buildings[id]=owned+1;
  data.plotBuildings[selectedPlot]=id;
+ data.plotStorage[selectedPlot]=0;
  data.level++;
 
  document.getElementById('tycoonMessage').textContent=
@@ -3184,9 +3170,9 @@ function upgradeBuilding(index){
  const level=buildingUpgradeLevel(index);
  if(level>=13)return;
  const cost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level));
- const available=data.islandCoins+pendingTycoon();
+ const available=data.islandCoins;
  if(available<cost){document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für das Upgrade.';return;}
- data.islandCoins=available-cost;data.lastCollect=Date.now();
+ data.islandCoins=available-cost;
  data.plotUpgrades[index]=level+1;data.level++;
  document.getElementById('tycoonMessage').textContent=b.name+' wurde verbessert.';
  save();renderBuildingDetails(index);
@@ -3196,50 +3182,125 @@ function demolishBuilding(index){
  if(!b)return;
  const refund=Math.floor(b.price*.5);
  data.islandCoins+=refund;
- delete data.plotBuildings[index];delete data.plotUpgrades[index];
+ delete data.plotStorage[index];delete data.plotBuildings[index];delete data.plotUpgrades[index];
  data.buildings[id]=Math.max(0,(data.buildings[id]||0)-1);
  selectedPlot=index;
  document.getElementById('selectedPlot').textContent='Freies Grundstück '+(Number(index)+1)+' · Gebäude wurde abgerissen.';
  document.getElementById('buildingDetails').innerHTML='';
  save();
 }
-function hireIslandManager(){
- if(data.islandManager)return;
- const cost=100000;
- const available=data.islandCoins+pendingTycoon();
- if(available<cost){
-  document.getElementById('tycoonMessage').textContent='Du brauchst '+compactMoney(cost)+' für den Insel-Manager.';
-  return;
- }
- data.islandCoins=available-cost;
- data.lastCollect=Date.now();
- data.islandManager=true;
- data.lastIslandManagerTick=Date.now();
- document.getElementById('tycoonMessage').textContent='Insel-Manager eingestellt. Er sammelt ab jetzt automatisch alle Gebäude-Einnahmen!';
- save();
+function formatManagerTime(ms){
+ const seconds=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),sec=seconds%60;
+ return h+'h '+String(m).padStart(2,'0')+'m '+String(sec).padStart(2,'0')+'s';
 }
-function hireBakeryManager(){
- if(data.bakeryManager)return;
- const cost=2310,available=data.islandCoins+pendingTycoon();
- if(available<cost){document.getElementById('tycoonMessage').textContent='Du brauchst '+compactMoney(cost)+' für den Manager.';return;}
- data.islandCoins=available-cost;data.lastCollect=Date.now();
- data.bakeryManager=true;data.lastManagerTick=Date.now();
- document.getElementById('tycoonMessage').textContent='Bäckerei-Manager eingestellt. Er sammelt für alle Bäckerei-Gebäude.';
+function managerUnlockCost(b){return Math.max(1000,Math.round(b.price*.25));}
+function unlockOrActivateManager(id){
+ const b=buildings.find(x=>x.id===id);if(!b)return;
+ if(!(data.buildings[id]||0)){document.getElementById('tycoonMessage').textContent='Baue zuerst '+b.name+'.';return;}
+ const manager=managerFor(id),cost=managerUnlockCost(b);
+ if(!manager.unlocked&&data.islandCoins<cost){document.getElementById('tycoonMessage').textContent='Du brauchst '+compactMoney(cost)+' Insel-Geld, um den Manager freizuschalten.';return;}
+ if(!manager.unlocked)data.islandCoins-=cost;
+ data.managers[id]={unlocked:true,activeUntil:Date.now()+8*60*60*1000};
+ document.getElementById('tycoonMessage').textContent=b.name+'-Manager ist für 8 Stunden aktiv.';
+ save();setTycoonTab('manager');
+}
+function renderManagerTab(){
+ const el=document.getElementById('tycoonManagerList');if(!el)return;
+ el.innerHTML=buildings.filter(b=>b.id!=='residence').map(b=>{
+  const count=data.buildings[b.id]||0,m=managerFor(b.id),active=managerIsActive(b.id),cost=managerUnlockCost(b);
+  const status=active?'Aktiv · '+formatManagerTime(m.activeUntil-Date.now()):m.unlocked?'Freigeschaltet · inaktiv':'Noch nicht freigeschaltet';
+  const action=!count?'Erst bauen':active?'Aktiv · '+formatManagerTime(m.activeUntil-Date.now()):m.unlocked?'8 Stunden aktivieren':'Freischalten · '+compactMoney(cost);
+  return '<article class="tycoon-manager-card"><div class="meta"><span class="tycoon-tag '+(active?'live':'')+'">'+status+'</span><b>'+b.name+'-Manager</b><small>'+count+' Gebäude · sammelt automatisch deren Lager für bis zu 8 Stunden. Freischaltung einmalig.</small></div><button onclick="unlockOrActivateManager(\''+b.id+'\')" '+(!count||active||(!m.unlocked&&data.islandCoins<cost)?'disabled':'')+'>'+action+'</button></article>';
+ }).join('');
+}
+function prestigePreview(){return Math.floor(Math.max(0,Number(data.islandEarnedThisRun)||0)/1000000);}
+function renderPrestigeTab(){
+ const el=document.getElementById('tycoonPrestigeView');if(!el)return;
+ const stars=Number(data.prestigeStars)||0,preview=prestigePreview();
+ el.innerHTML='<div class="tycoon-prestige-card"><span class="tycoon-tag">DEIN DAUERHAFTER FORTSCHRITT</span><strong class="tycoon-big-number">'+fmt(stars)+' Sterne</strong><span>+ '+fmt(stars)+' % Einkommen auf alle Gebäude</span></div>'+
+ '<div class="tycoon-prestige-grid"><div><small>Sterne insgesamt</small><strong>'+fmt(stars)+'</strong></div><div><small>Geldbonus</small><strong>+'+fmt(stars)+' %</strong></div><div><small>Verdient seit Neustart</small><strong>'+compactMoney(data.islandEarnedThisRun)+'</strong></div><div><small>Bei Neustart dazu</small><strong>+'+fmt(preview)+' Sterne</strong></div></div>'+
+ '<p class="tycoon-section-intro">Für jede vollständig verdiente 1.000.000 Insel-Geld erhältst du beim Neustart einen Stern. Jeder Stern erhöht alle zukünftigen Gebäudeeinnahmen dauerhaft um 1 %.</p>'+
+ '<p class="tycoon-warning">Beim Neustart werden Gebäude, Upgrades, Manager, Gebäudelager und Insel-Geld auf den Startwert zurückgesetzt. Deine Sterne, GC und bisherigen Gesamtverdienste bleiben erhalten.</p>'+
+ '<button class="building-buy" style="width:100%" onclick="performIslandPrestige()" '+(preview<1?'disabled':'')+'>Insel neu starten · +'+fmt(preview)+' Sterne</button>';
+}
+const islandMilestones=[
+ {id:'income1m',title:'Insel-Einkommen von 1 Million /s',description:'Erreiche mindestens $1.000.000 Einkommen pro Sekunde.',reward:5000,check:()=>tycoonRate()>=1000000},
+ {id:'build10',title:'Baumeister: 10 Gebäude',description:'Habe insgesamt mindestens 10 Gebäude auf deiner Insel.',reward:2500,check:()=>Object.values(data.buildings).reduce((a,b)=>a+(Number(b)||0),0)>=10},
+ {id:'earned1b',title:'Wirtschafts-Marke: $1 Milliarde',description:'Verdiene insgesamt $1 Milliarde mit deiner Insel.',reward:10000,check:()=>Number(data.islandLifetimeEarned)>=1e9},
+ {id:'stars10',title:'Sternensammler: 10 Sterne',description:'Sammle mindestens 10 Prestige-Sterne.',reward:15000,check:()=>Number(data.prestigeStars)>=10}
+];
+function hasUnclaimedIslandMilestones(){return islandMilestones.some(m=>m.check()&&!data.islandMilestoneClaims[m.id]);}
+function updateMoneyNotification(){const nav=document.getElementById('tycoonBottomNav');if(nav)nav.classList.toggle('has-rewards',hasUnclaimedIslandMilestones());}
+function renderMoneyTab(){
+ const el=document.getElementById('tycoonMilestoneList');if(!el)return;
+ el.innerHTML=islandMilestones.map(m=>{
+  const reached=m.check(),claimed=!!data.islandMilestoneClaims[m.id];
+  return '<article class="tycoon-milestone"><div class="meta"><span class="tycoon-tag '+(reached&&!claimed?'live':'')+'">'+(claimed?'ABGEHOLT':reached?'ERREICHT':'NOCH OFFEN')+'</span><b>'+m.title+'</b><small>'+m.description+'<br>Belohnung: +'+fmt(m.reward)+' GC</small></div><button onclick="claimIslandMilestone(\''+m.id+'\')" '+(!reached||claimed?'disabled':'')+'>'+(claimed?'Abgeholt':'GC abholen')+'</button></article>';
+ }).join('');
+ updateMoneyNotification();
+}
+function claimIslandMilestone(id){
+ const m=islandMilestones.find(x=>x.id===id);if(!m||data.islandMilestoneClaims[id]||!m.check())return;
+ data.islandMilestoneClaims[id]=true;data.coins+=m.reward;
+ document.getElementById('tycoonMessage').textContent='Meilenstein abgeholt: +'+fmt(m.reward)+' GC.';
+ save();setTycoonTab('geld');
+}
+async function loadIslandIncomeLeaderboard(){
+ const list=document.getElementById('tycoonLeaderboardList'),status=document.getElementById('tycoonLeaderboardStatus');
+ if(!list||!status)return;
+ if(!currentUser){status.textContent='Bitte melde dich an, um die Rangliste zu sehen.';list.innerHTML='';return;}
+ status.textContent='Rangliste wird geladen …';list.innerHTML='';
+ const result=await supabaseClient.rpc('get_island_income_leaderboard');
+ if(result.error){status.textContent='Rangliste momentan nicht verfügbar.';list.textContent=result.error.message;console.error('Insel-Rangliste:',result.error);return;}
+ const rows=result.data;
+ if(!rows||!rows.length){status.textContent='Noch keine Insel-Spielstände vorhanden.';return;}
+ const own=rows.find(x=>x.is_self);
+ status.textContent=own?'Dein Platz: #'+own.rank+' · Einkommen '+compactMoney(own.income_per_second)+'/s':'TOP '+rows.length+' Spieler';
+ list.innerHTML=rows.map(row=>{
+  const name=String(row.username||'Spieler').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<div class="tycoon-rank-row '+(row.is_self?'self':'')+'"><div class="tycoon-rank-place">#'+row.rank+'</div><div class="tycoon-rank-name">'+name+(row.is_self?' · DU':'')+'</div><div class="tycoon-rank-score">'+compactMoney(row.income_per_second)+'/s</div></div>';
+ }).join('');
+}
+function setTycoonTab(tab,button){
+ document.querySelectorAll('#tycoonBottomNav .tycoon-tab').forEach(el=>el.setAttribute('aria-selected',el.dataset.tycoonTab===tab?'true':'false'));
+ document.querySelectorAll('#tycoon .tycoon-tab-view').forEach(el=>el.classList.toggle('active',el.id==='tycoonView'+tab.charAt(0).toUpperCase()+tab.slice(1)));
+ if(tab==='top')loadIslandIncomeLeaderboard();
+ if(tab==='manager')renderManagerTab();
+ if(tab==='sterne')renderPrestigeTab();
+ if(tab==='geld')renderMoneyTab();
+}
+function collectBuilding(index){
+ const amount=Math.max(0,Number(data.plotStorage[index])||0);if(amount<=0)return;
+ data.islandCoins+=amount;data.plotStorage[index]=0;
+ document.getElementById('tycoonMessage').textContent='+'+compactMoney(amount)+' eingesammelt.';
+ save();if(data.plotBuildings[index])renderBuildingDetails(index);
+}
+function collectBuildingType(id){
+ let amount=0;
+ for(const [plot,type] of Object.entries(data.plotBuildings)){if(type===id){amount+=Number(data.plotStorage[plot])||0;data.plotStorage[plot]=0;}}
+ if(amount<=0)return;
+ data.islandCoins+=amount;document.getElementById('tycoonMessage').textContent='+'+compactMoney(amount)+' aus '+(buildings.find(b=>b.id===id)?.name||'Gebäuden')+' eingesammelt.';
  save();
- if(selectedPlot!==null)renderBuildingDetails(selectedPlot);
 }
 function collectTycoon(){
- const earned=pendingTycoon();
-
+ const earned=pendingTycoon();if(earned<=0)return;
+ for(const key of Object.keys(data.plotStorage))data.plotStorage[key]=0;
  data.islandCoins+=earned;
- data.lastCollect=Date.now();
-
- document.getElementById('tycoonMessage').textContent=
-  earned>0?'+'+fmt(earned)+' Insel-Geld dem Inselkonto gutgeschrieben.':'Noch keine Einnahmen vorhanden.';
-
+ document.getElementById('tycoonMessage').textContent='+'+compactMoney(earned)+' Insel-Geld dem Hauptkonto gutgeschrieben.';
  save();
 }
-
+function performIslandPrestige(){
+ const stars=prestigePreview();if(stars<1)return;
+ if(!confirm('Insel wirklich komplett neu starten und '+stars+' Sterne erhalten? Gebäude, Manager, Lager, Upgrades und Insel-Geld gehen zurück.'))return;
+ data.prestigeStars=(Number(data.prestigeStars)||0)+stars;
+ data.islandEarnedThisRun=0;data.islandCoins=10000;data.level=1;
+ data.buildings=Object.fromEntries(buildings.map(b=>[b.id,0]));
+ data.plotBuildings={};data.plotUpgrades={};data.plotStorage={};data.managers={};
+ data.lastProductionTick=Date.now();selectedPlot=null;
+ document.getElementById('buildingDetails').innerHTML='';
+ document.getElementById('tycoonMessage').textContent='Neustart abgeschlossen. Du hast '+stars+' Sterne erhalten!';
+ save();setTycoonTab('sterne');
+}
 /* RACCOON WORLD */
 
 function feedRaccoon(){
@@ -3258,11 +3319,9 @@ function feedRaccoon(){
 /* AUTOMATISCHE ANZEIGE */
 
 setInterval(()=>{
+ processIslandEconomy();
  const tycoon=document.getElementById('tycoon');
-
- if(tycoon.classList.contains('active')){
-  renderTycoon();
- }
+ if(tycoon.classList.contains('active'))renderTycoon(true);
 },1000);
 
 update();
