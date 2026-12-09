@@ -170,19 +170,26 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 .stats{color:var(--muted);font-size:14px}
 
-.leaderboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.leaderboard-tabs button{flex:1;min-width:105px;background:#29251b;color:#e7c779;border:1px solid #806326}
-.leaderboard-tabs button.active{background:var(--gold);color:#171207}
-.leaderboard-list{display:grid;gap:8px}
-.leaderboard-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;background:#202020;border:1px solid #403a2b;border-radius:11px}
-.leaderboard-rank{font-weight:900;color:var(--gold);font-size:18px;text-align:center}
-.leaderboard-name{font-weight:800;overflow-wrap:anywhere}
-.leaderboard-score{color:var(--gold);font-weight:900;text-align:right}
-.leaderboard-row.top-one{border-color:#d6ad4f;background:#2b2414}
-.leaderboard-row.top-two{border-color:#858585}
-.leaderboard-row.top-three{border-color:#9b7049}
+.leaderboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.leaderboard-tabs button{min-width:0;background:#111b2b;color:#aab8ca;border:1px solid #2a3a50;border-radius:12px;padding:12px 9px;font-weight:800;transition:.2s}
+.leaderboard-tabs button:hover{border-color:#d6ad58;transform:translateY(-1px)}
+.leaderboard-tabs button.active{background:linear-gradient(135deg,#d9b45c,#98712b);color:#17130a;border-color:#f1d58a;box-shadow:0 5px 18px #c79d3930}
+.leaderboard-list{display:grid;gap:9px}
+.leaderboard-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px 15px;background:linear-gradient(110deg,#142033,#101927);border:1px solid #29394e;border-radius:14px;transition:transform .18s,border-color .18s}
+.leaderboard-row:hover{transform:translateY(-2px);border-color:#657b98}
+.leaderboard-rank{font-weight:900;color:#c5d0df;font-size:15px;text-align:center;display:grid;gap:2px}
+.leaderboard-rank small{font-size:9px;letter-spacing:1px;color:#8292a8}
+.leaderboard-player{display:flex;align-items:center;gap:11px;min-width:0}
+.leaderboard-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#263a54;border:1px solid #405875;color:#e7eef8;font-weight:900}
+.leaderboard-name{font-weight:800;overflow-wrap:anywhere;color:#f1f5fb}
+.leaderboard-score{color:#e6c36f;font-weight:900;text-align:right;white-space:nowrap}
+.leaderboard-row.top-one{border-color:#d6ad4f;background:linear-gradient(110deg,#352b16,#172033);box-shadow:inset 3px 0 #e7c36e}
+.leaderboard-row.top-one .leaderboard-avatar{background:#80652d;color:#fff0c4;border-color:#d6ad4f}
+.leaderboard-row.top-two{border-color:#8795a7}
+.leaderboard-row.top-three{border-color:#a87955}
 #leaderboardStatus{min-height:20px;margin-top:12px}
-@media(max-width:450px){.leaderboard-row{grid-template-columns:34px minmax(0,1fr) auto;padding:10px;gap:7px}.leaderboard-score{font-size:13px}}
+.leaderboard-empty{padding:24px;text-align:center;border:1px dashed #35465c;border-radius:14px;color:#9eafc3;background:#101a28}
+@media(max-width:450px){.leaderboard-row{grid-template-columns:40px minmax(0,1fr) auto;padding:11px 9px;gap:8px}.leaderboard-avatar{width:33px;height:33px;flex-basis:33px;border-radius:10px}.leaderboard-player{gap:8px}.leaderboard-score{font-size:12px}.leaderboard-rank{font-size:13px}}
 
 .big{font-size:48px;text-align:center;margin:14px}
 footer{text-align:center;color:#777;padding:25px;font-size:13px}
@@ -1767,30 +1774,34 @@ async function loadLeaderboard(sort=leaderboardSort){
   const button=document.getElementById('rank'+key.charAt(0).toUpperCase()+key.slice(1));
   if(button)button.classList.toggle('active',key===leaderboardSort);
  });
- list.innerHTML='<p class="stats">Rangliste wird geladen …</p>';
+ list.innerHTML='<div class="leaderboard-empty">Rangliste wird geladen …</div>';
  if(status)status.textContent='';
  const {data:rows,error}=await supabaseClient.rpc('get_arcade_leaderboard',{p_sort:leaderboardSort});
  if(error){
-  list.innerHTML='<p class="stats">Rangliste konnte nicht geladen werden.</p>';
+  list.innerHTML='<div class="leaderboard-empty">Die Rangliste ist gerade nicht erreichbar.</div>';
   if(status)status.textContent='Bitte versuche es später erneut.';
   console.error('Rangliste:',error);
   return;
  }
  if(!rows||!rows.length){
-  list.innerHTML='<p class="stats">Noch keine Spieler in der Rangliste.</p>';
+  list.innerHTML='<div class="leaderboard-empty">Noch keine Einträge vorhanden. Spiele eine Runde und sichere dir den ersten Platz!</div>';
+  if(status)status.textContent='';
   return;
  }
  const metric=leaderboardSort==='wins'?'wins':leaderboardSort==='level'?'level':'coins';
  const suffix=metric==='coins'?' GC':metric==='wins'?' Siege':' Level';
  list.innerHTML=rows.map((player,index)=>{
   const place=Number(player.rank)||index+1;
-  const medal=place===1?'🥇':place===2?'🥈':place===3?'🥉':place+'.';
+  const medal=place===1?'🥇':place===2?'🥈':place===3?'🥉':String(place).padStart(2,'0');
   const score=fmt(player[metric])+suffix;
-  const safeName=String(player.username||'Spieler').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const rawName=String(player.username||'Spieler');
+  const safeName=rawName.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const initials=rawName.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,'')||'SP';
+  const safeInitials=initials.replace(/[&<>"]/g,'');
   const topClass=place===1?' top-one':place===2?' top-two':place===3?' top-three':'';
-  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'</div><div class="leaderboard-name">'+safeName+'</div><div class="leaderboard-score">'+score+'</div></div>';
+  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'<small>PLATZ</small></div><div class="leaderboard-player"><div class="leaderboard-avatar">'+safeInitials+'</div><div class="leaderboard-name">'+safeName+'</div></div><div class="leaderboard-score">'+score+'</div></div>';
  }).join('');
- if(status)status.textContent='Top '+rows.length+' · Live aus der Cloud geladen.';
+ if(status)status.textContent='TOP '+rows.length+' · AKTUELL AUS DER CLOUD';
 }
 
 function fmt(n){
