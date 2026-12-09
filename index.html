@@ -1550,6 +1550,8 @@ data.buildings={
 data.plotBuildings=data.plotBuildings||{};
 data.plotUpgrades=data.plotUpgrades||{};
 data.bakeryManager=!!data.bakeryManager;
+data.islandManager=!!data.islandManager;
+data.lastIslandManagerTick=Number(data.lastIslandManagerTick)||Date.now();
 data.bakeryStorage=Math.max(0,Number(data.bakeryStorage)||0);
 data.lastManagerTick=Number(data.lastManagerTick)||Date.now();
 data.coins=Math.max(0,Number(data.coins)||0);
@@ -2972,11 +2974,25 @@ function bakeryRate(){
  return total*residentMultiplier();
 }
 function pendingTycoon(){
+ if(data.islandManager)return 0;
  const seconds=Math.max(0,(Date.now()-data.lastCollect)/1000);
  const rate=tycoonRate()-(data.bakeryManager?bakeryRate():0);
  return Math.floor(seconds*Math.max(0,rate));
 }
 function managerAutoCollect(){
+ if(data.islandManager){
+  const now=Date.now();
+  const seconds=Math.max(0,Math.min(60,(now-data.lastIslandManagerTick)/1000));
+  data.lastIslandManagerTick=now;
+  const gain=tycoonRate()*seconds;
+  if(gain>0)data.islandCoins+=gain;
+  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  if(!data.lastIslandManagerCloudSave||now-data.lastIslandManagerCloudSave>10000){
+   data.lastIslandManagerCloudSave=now;
+   if(currentUser&&cloudReady)queueCloudSave();
+  }
+  return;
+ }
  if(!data.bakeryManager)return;
  const now=Date.now();
  const seconds=Math.max(0,Math.min(5,(now-data.lastManagerTick)/1000));
@@ -3170,6 +3186,21 @@ function demolishBuilding(index){
  selectedPlot=index;
  document.getElementById('selectedPlot').textContent='Freies Grundstück '+(Number(index)+1)+' · Gebäude wurde abgerissen.';
  document.getElementById('buildingDetails').innerHTML='';
+ save();
+}
+function hireIslandManager(){
+ if(data.islandManager)return;
+ const cost=100000;
+ const available=data.islandCoins+pendingTycoon();
+ if(available<cost){
+  document.getElementById('tycoonMessage').textContent='Du brauchst '+compactMoney(cost)+' für den Insel-Manager.';
+  return;
+ }
+ data.islandCoins=available-cost;
+ data.lastCollect=Date.now();
+ data.islandManager=true;
+ data.lastIslandManagerTick=Date.now();
+ document.getElementById('tycoonMessage').textContent='Insel-Manager eingestellt. Er sammelt ab jetzt automatisch alle Gebäude-Einnahmen!';
  save();
 }
 function hireBakeryManager(){
