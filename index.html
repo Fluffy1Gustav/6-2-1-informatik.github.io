@@ -850,8 +850,6 @@ button:disabled{box-shadow:none}
 @media(max-width:700px){#island3D{height:340px!important}}
 
 
-.building-details-top:empty{display:none}
-.building-details-top:not(:empty){margin:0 0 18px;padding:16px;background:linear-gradient(145deg,#17283a,#101b28);border:1px solid #40566d;border-radius:14px;box-shadow:0 10px 24px #0003}
 .building-details-top .building-detail-head{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #34485d}
 .building-detail-head{margin:14px 0 10px;padding-bottom:10px;border-bottom:1px solid #34485d}
 .building-detail-head h3{margin:3px 0;color:#f1f5f9}
@@ -1213,8 +1211,6 @@ button:disabled{box-shadow:none}
   <span><small>INSEL-LEVEL</small><strong id="tycoonLevelTop">1</strong></span>
  </div>
 
- <div id="buildingDetails" class="building-details-top"></div>
-
  <div class="tycoon-layout">
   <div class="island-area">
    <div class="island-title">🏝️ DEINE 3D-INSEL</div>
@@ -1240,6 +1236,7 @@ button:disabled{box-shadow:none}
     <span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span>
    </div>
    <div id="selectedPlot">Grundstück auswählen, um ein Gebäude zu errichten.</div>
+   <div id="buildingDetails"></div>
    <div id="buildingList"></div>
   </div>
  </div>
