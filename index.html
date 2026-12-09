@@ -494,6 +494,14 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 .login-card button{width:100%;margin:7px 0;}
 .login-card .switch-button{background:transparent;color:var(--gold);border:1px solid var(--line);}
 #gateMessage{min-height:38px;margin-top:12px;color:var(--gold);font-size:14px;line-height:1.4;}
+
+/* PLINKO */
+.plinko-wrap{background:radial-gradient(ellipse at top,#252016,#101010 70%);border:1px solid #806326;border-radius:18px;padding:16px;overflow:hidden}
+.plinko-board{display:block;width:100%;max-width:680px;height:auto;margin:0 auto;background:linear-gradient(#151515,#211b10);border:1px solid #5c4926;border-radius:14px;touch-action:manipulation}
+.plinko-info{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.plinko-chip{padding:8px 12px;border:1px solid #806326;border-radius:9px;background:#201b10;color:#f1d17d;font-weight:bold;font-size:13px}
+.plinko-controls{text-align:center;margin:14px 0}
+.plinko-note{text-align:center;color:#aaa;font-size:13px;line-height:1.5}
 </style>
 </head>
 
@@ -579,6 +587,13 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <button onclick="openGame('blackjack')">Spielen</button>
  </article>
 
+
+ <article class="card">
+  <h3>🔵 Plinko</h3>
+  <p>Lass Kugeln durch das Stiftefeld fallen und sammle virtuelle GC-Bonuspunkte.</p>
+  <button onclick="openGame('plinko')">Spielen</button>
+ </article>
+
  <article class="card">
   <h3>🏝️ Insel-Tycoon</h3>
   <p>Baue deine eigene 3D-Insel aus und verdiene virtuelle GC.</p>
@@ -657,6 +672,25 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  </div>
 
  <button class="bj-back" onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+
+<!-- PLINKO -->
+<section id="plinko" class="panel game">
+ <h2>🔵 Plinko</h2>
+ <p>Eine kostenlose Kugel pro Runde – keine Einsätze. Sammle virtuelle GC-Bonuspunkte je nach Zielfeld.</p>
+ <div class="plinko-wrap">
+  <canvas id="plinkoBoard" class="plinko-board" width="680" height="500" aria-label="Plinko-Spielbrett"></canvas>
+  <div class="plinko-info">
+   <span class="plinko-chip">🎯 Kostenlose Runde</span>
+   <span class="plinko-chip">🔵 Kugeln: <span id="plinkoDrops">0</span></span>
+   <span class="plinko-chip">⭐ GC gesammelt: <span id="plinkoEarned">0</span></span>
+  </div>
+  <div class="plinko-controls"><button id="plinkoDropBtn" onclick="dropPlinkoBall()">🔵 Kugel fallen lassen</button></div>
+  <div class="message" id="plinkoMessage" aria-live="polite">Drücke auf „Kugel fallen lassen“!</div>
+  <p class="plinko-note">Die Kugel vergibt Bonuspunkte. Es werden keine GC abgezogen.</p>
+ </div>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
 <!-- INSEL TYCOON -->
@@ -1140,6 +1174,7 @@ function saveName(){
 function openGame(id){
  closeGames();
  document.getElementById(id).classList.add('active');
+ if(id==='plinko')drawPlinkoBoard();
 
  if(id==='blackjack'&&!bj.active){
   newRound();
@@ -1174,6 +1209,68 @@ function resetData(){
   closeGames();
   document.getElementById('profileMessage').textContent='Spielstand zurückgesetzt.';
  }
+}
+
+
+/* PLINKO – kostenlose Bonus-Runden ohne Einsätze */
+const plinkoMultipliers=[0.5,1,1.5,2,3,2,1.5,1,0.5];
+let plinkoBusy=false;
+let plinkoDrops=Number(data.plinkoDrops)||0;
+let plinkoEarned=Number(data.plinkoEarned)||0;
+function drawPlinkoBoard(ball=null,highlight=-1){
+ const canvas=document.getElementById('plinkoBoard');if(!canvas)return;
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ const rows=10,top=45,left=58,right=w-58,spacing=(right-left)/10;
+ ctx.strokeStyle='#4b3b20';ctx.lineWidth=1;
+ for(let row=0;row<rows;row++){
+  const count=row+3,step=(right-left)/(count-1),y=top+row*34;
+  for(let col=0;col<count;col++){
+   const x=w/2-(step*(count-1))/2+col*step;
+   ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#d9b45e';ctx.fill();
+  }
+ }
+ const bins=plinkoMultipliers.length,bw=(right-left)/bins;
+ for(let i=0;i<bins;i++){
+  const x=left+i*bw;
+  ctx.fillStyle=i===highlight?'#e8bd54':'#302716';ctx.fillRect(x+2,top+rows*34+8,bw-4,38);
+  ctx.fillStyle=i===highlight?'#171207':'#f1d17d';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(plinkoMultipliers[i]+'×',x+bw/2,top+rows*34+33);
+ }
+ if(ball){ctx.beginPath();ctx.arc(ball.x,ball.y,10,0,Math.PI*2);ctx.fillStyle='#f6f1e7';ctx.fill();ctx.strokeStyle='#d6ad58';ctx.lineWidth=3;ctx.stroke();}
+}
+function updatePlinkoStats(){
+ const d=document.getElementById('plinkoDrops'),e=document.getElementById('plinkoEarned');
+ if(d)d.textContent=fmt(plinkoDrops);if(e)e.textContent=fmt(plinkoEarned);
+}
+function dropPlinkoBall(){
+ if(plinkoBusy)return;
+ const canvas=document.getElementById('plinkoBoard');if(!canvas)return;
+ plinkoBusy=true;const btn=document.getElementById('plinkoDropBtn');btn.disabled=true;
+ const rows=10,top=45,left=58,right=canvas.width-58;
+ let path=[],x=canvas.width/2,y=18;
+ for(let row=0;row<rows;row++){
+  const count=row+3,step=(right-left)/(count-1),direction=Math.random()<0.5?-1:1;
+  x+=direction*(step/2)*(0.65+Math.random()*0.7);
+  x=Math.max(left+8,Math.min(right-8,x));y=top+row*34;
+  path.push({x,y});
+ }
+ const bucket=Math.max(0,Math.min(plinkoMultipliers.length-1,Math.round((x-left)/(right-left)*(plinkoMultipliers.length-1))));
+ path.push({x:left+(bucket+0.5)*(right-left)/plinkoMultipliers.length,y:top+rows*34+26});
+ let frame=0;const frames=path.length*5;
+ function animate(){
+  frame++;const index=Math.min(path.length-1,Math.floor(frame/5));
+  const prev=path[Math.max(0,index-1)],next=path[index],t=(frame%5)/5;
+  const ball={x:prev.x+(next.x-prev.x)*t,y:prev.y+(next.y-prev.y)*t};
+  drawPlinkoBoard(ball,frame>=frames?bucket:-1);
+  if(frame<frames){requestAnimationFrame(animate);return;}
+  const multiplier=plinkoMultipliers[bucket],reward=Math.max(5,Math.round(10*multiplier));
+  plinkoDrops++;plinkoEarned+=reward;data.plinkoDrops=plinkoDrops;data.plinkoEarned=plinkoEarned;data.coins+=reward;
+  document.getElementById('plinkoMessage').textContent='🎉 '+multiplier+'× getroffen – +'+fmt(reward)+' GC Bonuspunkte!';
+  updatePlinkoStats();save();plinkoBusy=false;btn.disabled=false;
+  setTimeout(()=>drawPlinkoBoard(),700);
+ }
+ document.getElementById('plinkoMessage').textContent='Die Kugel fällt …';
+ requestAnimationFrame(animate);
 }
 
 /* BLACKJACK */
