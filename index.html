@@ -618,7 +618,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>🧩 Symbol-Mix</h3><p>Ordne Symbole in die richtige Reihenfolge – ein kleines Denkspiel.</p><button onclick="openGame('symbolmix')">Spielen</button></article>
  <article class="card"><h3>🔎 Symbol-Suche</h3><p>Finde das gesuchte Symbol zwischen vielen anderen.</p><button onclick="openGame('symbolsearch')">Spielen</button></article>
  <article class="card"><h3>⚔️ Arena-Baukasten</h3><p>Gestalte dein eigenes Spielfeld mit Hindernissen und Deko.</p><button onclick="openGame('arena')">Spielen</button></article>
- <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichnen und kreativ sein.</p><button onclick="openComingSoon('🎨 Kritzel-Battle')">Öffnen</button></article>
+ <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichne eigene Bilder oder probiere eine Zeichen-Challenge.</p><button onclick="openGame('doodle')">Spielen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Verteidige deine Burg.</p><button onclick="openComingSoon('🏰 Burgwache')">Öffnen</button></article>
  <article class="card"><h3>🏆 Erfolge</h3><p>Deine Aufgaben und freigeschalteten Erfolge.</p><button onclick="openComingSoon('🏆 Erfolge')">Öffnen</button></article>
  <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
@@ -867,6 +867,34 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <p id="arenaCount" style="text-align:center">Felder gestaltet: 0 / 49</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
   <button onclick="resetArena()">Alles zurücksetzen</button>
+  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+ </div>
+</section>
+
+<section id="doodle" class="panel game">
+ <h2>🎨 Kritzel-Battle</h2>
+ <p>Zeichne frei oder starte eine kleine Zeichen-Challenge. Deine Kreativität zählt!</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0">
+  <button onclick="newDoodlePrompt()">🎲 Neue Aufgabe</button>
+  <span id="doodlePrompt" class="message" style="padding:8px 12px">Male etwas Lustiges!</span>
+ </div>
+ <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0">
+  <button onclick="setDoodleColor('#111827')" aria-label="Schwarz" style="background:#111827;color:white">Schwarz</button>
+  <button onclick="setDoodleColor('#e5484d')" aria-label="Rot" style="background:#e5484d;color:white">Rot</button>
+  <button onclick="setDoodleColor('#2784df')" aria-label="Blau" style="background:#2784df;color:white">Blau</button>
+  <button onclick="setDoodleColor('#269b62')" aria-label="Grün" style="background:#269b62;color:white">Grün</button>
+  <button onclick="setDoodleColor('#f0b429')" aria-label="Gelb" style="background:#f0b429;color:#222">Gelb</button>
+  <button onclick="setDoodleColor('#a855d8')" aria-label="Lila" style="background:#a855d8;color:white">Lila</button>
+  <button onclick="setDoodleColor('#ffffff')" aria-label="Weiß" style="background:#fff;color:#222">Weiß</button>
+ </div>
+ <div style="display:flex;justify-content:center;margin:10px 0">
+  <label style="display:flex;gap:8px;align-items:center">Stiftgröße <input id="doodleSize" type="range" min="2" max="30" value="6" style="max-width:170px"></label>
+ </div>
+ <canvas id="doodleCanvas" width="840" height="520" aria-label="Zeichenfläche" style="display:block;width:100%;max-width:840px;height:auto;aspect-ratio:21/13;background:white;border:2px solid #8794aa;border-radius:12px;touch-action:none;margin:12px auto;cursor:crosshair"></canvas>
+ <p id="doodleStatus" class="message" role="status">Wähle eine Farbe und zeichne los!</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+  <button onclick="clearDoodle()">🧽 Löschen</button>
+  <button onclick="saveDoodle()">⬇️ Bild speichern</button>
   <button onclick="closeGames()">← Zurück zu den Spielen</button>
  </div>
 </section>
@@ -1415,6 +1443,50 @@ function guessSymbol(symbol){
  }
 }
 
+/* KRITZEL-BATTLE – Zeichenfläche */
+let doodleColor='#111827',doodleDrawing=false,doodleLast=null;
+const doodlePrompts=['Male einen Roboter!','Zeichne ein Fantasie-Tier!','Male eine verrückte Pizza!','Zeichne eine kleine Insel!','Male ein Raumschiff!','Zeichne dein Traumhaus!','Male einen freundlichen Drachen!','Zeichne einen lustigen Pokal!'];
+function initDoodle(){
+ const canvas=document.getElementById('doodleCanvas');
+ if(!canvas||canvas.dataset.ready==='yes')return;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ canvas.dataset.ready='yes';
+ const point=e=>{
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+ };
+ canvas.addEventListener('pointerdown',e=>{
+  doodleDrawing=true;doodleLast=point(e);canvas.setPointerCapture(e.pointerId);
+  ctx.beginPath();ctx.arc(doodleLast.x,doodleLast.y,Number(document.getElementById('doodleSize').value)/2,0,Math.PI*2);
+  ctx.fillStyle=doodleColor;ctx.fill();
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!doodleDrawing)return;
+  const p=point(e);ctx.beginPath();ctx.moveTo(doodleLast.x,doodleLast.y);ctx.lineTo(p.x,p.y);
+  ctx.strokeStyle=doodleColor;ctx.lineWidth=Number(document.getElementById('doodleSize').value);
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();doodleLast=p;
+ });
+ const stop=()=>{doodleDrawing=false;doodleLast=null;};
+ canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+}
+function setDoodleColor(color){doodleColor=color;document.getElementById('doodleStatus').textContent='Stiftfarbe ausgewählt.';}
+function clearDoodle(){
+ const c=document.getElementById('doodleCanvas');if(!c)return;
+ const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);
+ document.getElementById('doodleStatus').textContent='Zeichenfläche geleert – leg los!';
+}
+function newDoodlePrompt(){
+ const prompt=doodlePrompts[Math.floor(Math.random()*doodlePrompts.length)];
+ document.getElementById('doodlePrompt').textContent=prompt;
+ document.getElementById('doodleStatus').textContent='Challenge gestartet: '+prompt;
+}
+function saveDoodle(){
+ const c=document.getElementById('doodleCanvas');if(!c)return;
+ const a=document.createElement('a');a.download='mein-kritzelbild.png';a.href=c.toDataURL('image/png');a.click();
+ document.getElementById('doodleStatus').textContent='Dein Bild wurde zum Speichern vorbereitet.';
+}
+
 /* ARENA-BAUKASTEN – kreativer Spielfeld-Editor */
 const arenaDefault=()=>Array(49).fill('🟩');
 let arenaSelected='🟩';
@@ -1613,6 +1685,7 @@ function openGame(id){
  if(id==='mines'){document.getElementById('minesBest').textContent=Number(data.minesBest)||0;startMines();}
  if(id==='symbolmix'){document.getElementById('symbolBest').textContent=Number(data.symbolBest)||0;}
  if(id==='arena'){renderArena();}
+ if(id==='doodle'){initDoodle();}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
