@@ -153,6 +153,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
  box-shadow:0 2px 6px #0008;
 }
 .stats{color:var(--muted);font-size:14px}
+
+.leaderboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.leaderboard-tabs button{flex:1;min-width:105px;background:#29251b;color:#e7c779;border:1px solid #806326}
+.leaderboard-tabs button.active{background:var(--gold);color:#171207}
+.leaderboard-list{display:grid;gap:8px}
+.leaderboard-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;background:#202020;border:1px solid #403a2b;border-radius:11px}
+.leaderboard-rank{font-weight:900;color:var(--gold);font-size:18px;text-align:center}
+.leaderboard-name{font-weight:800;overflow-wrap:anywhere}
+.leaderboard-score{color:var(--gold);font-weight:900;text-align:right}
+.leaderboard-row.top-one{border-color:#d6ad4f;background:#2b2414}
+.leaderboard-row.top-two{border-color:#858585}
+.leaderboard-row.top-three{border-color:#9b7049}
+#leaderboardStatus{min-height:20px;margin-top:12px}
+@media(max-width:450px){.leaderboard-row{grid-template-columns:34px minmax(0,1fr) auto;padding:10px;gap:7px}.leaderboard-score{font-size:13px}}
+
 .big{font-size:48px;text-align:center;margin:14px}
 footer{text-align:center;color:#777;padding:25px;font-size:13px}
 
@@ -539,6 +554,22 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <div class="message" id="profileMessage"></div>
 </section>
 
+
+<section class="panel" id="leaderboardPanel">
+ <h2>🏆 Globale Rangliste</h2>
+ <p class="stats">Die besten 10 Spieler der 7-1-3 ARCADE.</p>
+ <div class="leaderboard-tabs">
+  <button type="button" id="rankCoins" class="active" onclick="loadLeaderboard('coins')">💰 GC</button>
+  <button type="button" id="rankWins" onclick="loadLeaderboard('wins')">🏆 Siege</button>
+  <button type="button" id="rankLevel" onclick="loadLeaderboard('level')">🏝️ Level</button>
+ </div>
+ <div id="leaderboardList" class="leaderboard-list" aria-live="polite">
+  <p class="stats">Rangliste wird geladen …</p>
+ </div>
+ <p class="stats" id="leaderboardStatus"></p>
+ <button type="button" class="switch-button" onclick="loadLeaderboard()">↻ Aktualisieren</button>
+</section>
+
 <h2>🎮 Spiele</h2>
 
 <section class="games">
@@ -771,6 +802,7 @@ function showLoginGate(){
 function showArcade(){
  document.getElementById('loginGate').style.display='none';
  document.getElementById('arcadeApp').style.display='block';
+ loadLeaderboard();
 }
 async function submitGate(){
  const username=document.getElementById('gateUsername').value.trim();
@@ -886,6 +918,7 @@ function queueCloudSave(){
    accountMessage('Cloud-Speichern fehlgeschlagen: '+error.message);
   }else{
    accountStatus('Angemeldet als '+(currentUser.user_metadata?.username||data.name||'Spieler')+' · Spielstand online gespeichert.');
+   loadLeaderboard();
   }
  },700);
 }
@@ -966,6 +999,43 @@ async function initAccount(){
    if(cloudReady)showArcade();
   }
  }
+}
+
+
+let leaderboardSort='coins';
+async function loadLeaderboard(sort=leaderboardSort){
+ if(sort)leaderboardSort=sort;
+ const list=document.getElementById('leaderboardList');
+ const status=document.getElementById('leaderboardStatus');
+ if(!list||!currentUser)return;
+ ['coins','wins','level'].forEach(key=>{
+  const button=document.getElementById('rank'+key.charAt(0).toUpperCase()+key.slice(1));
+  if(button)button.classList.toggle('active',key===leaderboardSort);
+ });
+ list.innerHTML='<p class="stats">Rangliste wird geladen …</p>';
+ if(status)status.textContent='';
+ const {data:rows,error}=await supabaseClient.rpc('get_arcade_leaderboard',{p_sort:leaderboardSort});
+ if(error){
+  list.innerHTML='<p class="stats">Rangliste konnte nicht geladen werden.</p>';
+  if(status)status.textContent='Bitte versuche es später erneut.';
+  console.error('Rangliste:',error);
+  return;
+ }
+ if(!rows||!rows.length){
+  list.innerHTML='<p class="stats">Noch keine Spieler in der Rangliste.</p>';
+  return;
+ }
+ const metric=leaderboardSort==='wins'?'wins':leaderboardSort==='level'?'level':'coins';
+ const suffix=metric==='coins'?' GC':metric==='wins'?' Siege':' Level';
+ list.innerHTML=rows.map((player,index)=>{
+  const place=Number(player.rank)||index+1;
+  const medal=place===1?'🥇':place===2?'🥈':place===3?'🥉':place+'.';
+  const score=fmt(player[metric])+suffix;
+  const safeName=String(player.username||'Spieler').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const topClass=place===1?' top-one':place===2?' top-two':place===3?' top-three':'';
+  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'</div><div class="leaderboard-name">'+safeName+'</div><div class="leaderboard-score">'+score+'</div></div>';
+ }).join('');
+ if(status)status.textContent='Top '+rows.length+' · Live aus der Cloud geladen.';
 }
 
 function fmt(n){
