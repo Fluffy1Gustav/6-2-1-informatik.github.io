@@ -2972,7 +2972,8 @@ function bakeryRate(){
 }
 function pendingTycoon(){
  const seconds=Math.max(0,(Date.now()-data.lastCollect)/1000);
- return Math.floor(seconds*tycoonRate());
+ const rate=tycoonRate()-(data.bakeryManager?bakeryRate():0);
+ return Math.floor(seconds*Math.max(0,rate));
 }
 function managerAutoCollect(){
  if(!data.bakeryManager)return;
