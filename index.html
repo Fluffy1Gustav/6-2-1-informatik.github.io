@@ -784,6 +784,61 @@ button:disabled{box-shadow:none}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* VISUAL UPGRADE – richer game surfaces and Tycoon scene */
+#island3D{
+ height:clamp(360px,43vw,520px)!important;
+ border:1px solid #536e82;border-radius:13px!important;
+ background:linear-gradient(180deg,#9bbbd0,#567e91)!important;
+ box-shadow:inset 0 0 35px #0c243955,0 12px 30px #0005;
+}
+.island-area{
+ background:linear-gradient(155deg,#1c3447,#142434)!important;
+ border:1px solid #3b5a72!important;border-radius:15px!important;
+ box-shadow:0 16px 38px #0005;
+}
+.island-title{color:#e4f0f8!important;letter-spacing:1.6px;font-size:17px!important}
+.island-help{color:#a9bfd0!important}
+.tycoon-stats{color:#d8e6f3!important}
+.tycoon-stats span{
+ background:#1b3043!important;color:#e3eff9!important;
+ border:1px solid #38536b;border-radius:9px!important;
+}
+.tycoon-layout{align-items:stretch}
+.build-menu{background:linear-gradient(155deg,#17283a,#111d2a)!important;border-color:#344d65!important}
+.build-menu h3{color:#e4edf7}
+.building-option{
+ background:linear-gradient(110deg,#1d3043,#172637)!important;
+ border:1px solid #354d64!important;border-radius:11px!important;
+ padding:13px!important;transition:border-color .18s,transform .18s;
+}
+.building-option:hover{border-color:#6d9ac2!important;transform:translateY(-1px)}
+.building-icon{width:44px;height:44px;display:grid;place-items:center;background:#243c53;border:1px solid #405d78;border-radius:10px}
+.building-info b{color:#e3effb!important}
+.building-info small{color:#a9bacb!important}
+#selectedPlot{
+ color:#d5e8fa!important;background:#1a2e42;border:1px solid #344d65;
+ padding:11px;border-radius:9px;
+}
+.collect-button{background:linear-gradient(180deg,#397ab9,#2b639d)!important;color:white!important}
+#pendingIncome,#tycoonMoney,#tycoonIncome,#tycoonLevel{color:#e1effc}
+.plinko-wrap{
+ background:radial-gradient(ellipse at 50% 0%,#1d3347,#0e1722 75%)!important;
+ border:1px solid #38536d!important;box-shadow:0 15px 35px #0005;
+}
+.plinko-board{filter:drop-shadow(0 7px 12px #0005)}
+.hand .playing-card,.playing-card{box-shadow:0 8px 18px #0006;border:1px solid #d5deea}
+#memoryBoard button,#searchGrid button,#symbolChoices button,#mazeBoard button,#arenaBoard button{
+ box-shadow:0 5px 12px #0004;transition:transform .15s,filter .15s,box-shadow .15s;
+}
+#memoryBoard button:hover:not(:disabled),#searchGrid button:hover,#symbolChoices button:hover:not(:disabled),#mazeBoard button:hover:not(:disabled),#arenaBoard button:hover{
+ transform:translateY(-2px);filter:brightness(1.13);box-shadow:0 9px 18px #0005;
+}
+#memoryBoard button:disabled{opacity:1}
+#doodleCanvas{border:1px solid #40566d!important;border-radius:12px;box-shadow:0 10px 24px #0005}
+.game.active>.message{padding:9px 12px;background:#17283a;border:1px solid #2e465f;border-radius:9px}
+@media(max-width:700px){#island3D{height:340px!important}}
+
 </style>
 </head>
 
@@ -2936,309 +2991,217 @@ initAccount().catch(error=>{
 });
 </script>
 
-<!-- THREE.JS 3D INSEL -->
+<!-- THREE.JS 3D INSEL – upgraded procedural island -->
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const container=document.getElementById('island3D');
-
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83c8e9);
+scene.background=new THREE.Color(0x9bbbd0);
+scene.fog=new THREE.Fog(0x9bbbd0,19,38);
 
-const camera=new THREE.PerspectiveCamera(45,1,0.1,1000);
-
-const renderer=new THREE.WebGLRenderer({
- antialias:true,
- alpha:false
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const camera=new THREE.PerspectiveCamera(38,1,0.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
 container.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x557744,2));
+scene.add(new THREE.HemisphereLight(0xeaf6ff,0x526a61,2.1));
+const sun=new THREE.DirectionalLight(0xffedcf,3.2);
+sun.position.set(-8,15,9);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-13;sun.shadow.camera.right=13;
+sun.shadow.camera.top=13;sun.shadow.camera.bottom=-13;
+sun.shadow.bias=-0.00015;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8dbbe8,0.75);fill.position.set(8,5,-8);scene.add(fill);
 
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(8,15,8);
-sun.castShadow=true;
-scene.add(sun);
-
-const ocean=new THREE.Mesh(
- new THREE.CylinderGeometry(8,8,0.7,64),
- new THREE.MeshStandardMaterial({color:0x238dc4})
+const sea=new THREE.Mesh(
+ new THREE.CylinderGeometry(9.2,9.5,0.62,96),
+ new THREE.MeshPhysicalMaterial({color:0x267d9b,roughness:.27,metalness:.12,clearcoat:.8,clearcoatRoughness:.2})
 );
-ocean.position.y=-0.8;
-scene.add(ocean);
-
-const island=new THREE.Mesh(
- new THREE.CylinderGeometry(5.5,6,1.1,8),
- new THREE.MeshStandardMaterial({color:0x8c6339})
+sea.position.y=-1.05;sea.receiveShadow=true;scene.add(sea);
+const seaRim=new THREE.Mesh(
+ new THREE.TorusGeometry(8.9,.12,10,120),
+ new THREE.MeshStandardMaterial({color:0x69c5d0,metalness:.25,roughness:.3,emissive:0x0b3840,emissiveIntensity:.3})
 );
-island.position.y=-0.15;
-island.castShadow=true;
-island.receiveShadow=true;
-scene.add(island);
+seaRim.rotation.x=Math.PI/2;seaRim.position.y=-.72;scene.add(seaRim);
 
+const islandBase=new THREE.Mesh(
+ new THREE.CylinderGeometry(6.15,6.65,1.35,12,1),
+ new THREE.MeshStandardMaterial({color:0x8c6547,roughness:1})
+);
+islandBase.position.y=-.18;islandBase.castShadow=true;islandBase.receiveShadow=true;scene.add(islandBase);
+const sand=new THREE.Mesh(
+ new THREE.CylinderGeometry(6.05,6.12,.28,12),
+ new THREE.MeshStandardMaterial({color:0xd6bd83,roughness:1})
+);
+sand.position.y=.48;sand.receiveShadow=true;scene.add(sand);
 const grass=new THREE.Mesh(
- new THREE.CylinderGeometry(5.4,5.4,0.25,8),
- new THREE.MeshStandardMaterial({color:0x65b94c})
+ new THREE.CylinderGeometry(5.83,5.9,.32,12),
+ new THREE.MeshStandardMaterial({color:0x5f9360,roughness:1})
 );
-grass.position.y=0.5;
-grass.receiveShadow=true;
-scene.add(grass);
+grass.position.y=.68;grass.receiveShadow=true;scene.add(grass);
 
-const plots=[];
-const plotGroup=new THREE.Group();
-scene.add(plotGroup);
-
+const land=new THREE.Group();scene.add(land);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+function addRock(x,y,z,scale,color=0x718078){
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),mat(color));
+ rock.position.set(x,y,z);rock.scale.set(scale,scale*.65,scale*.8);
+ rock.rotation.set(Math.random(),Math.random()*3,Math.random());
+ rock.castShadow=true;land.add(rock);
+}
+for(let i=0;i<34;i++){
+ const a=i/34*Math.PI*2,r=5.8+Math.random()*.42;
+ addRock(Math.cos(a)*r,.47+Math.random()*.2,Math.sin(a)*r,.16+Math.random()*.2,i%3?0x687d75:0x8a9b91);
+}
+const plots=[],plotGroup=new THREE.Group();scene.add(plotGroup);
+const tileMaterials={
+ empty:mat(0x91b77c),selected:mat(0xd8bd75),occupied:mat(0x718e7b)
+};
 for(let i=0;i<9;i++){
- const x=(i%3-1)*2.5;
- const z=(Math.floor(i/3)-1)*2.5;
-
- const tile=new THREE.Mesh(
-  new THREE.BoxGeometry(2.1,0.12,2.1),
-  new THREE.MeshStandardMaterial({
-   color:0x9bd66c,
-   roughness:0.9
-  })
- );
-
- tile.position.set(x,0.68,z);
- tile.userData.plot=i;
- tile.castShadow=true;
- tile.receiveShadow=true;
-
- plotGroup.add(tile);
- plots.push(tile);
+ const x=(i%3-1)*2.65,z=(Math.floor(i/3)-1)*2.65;
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(2.22,.14,2.22),tileMaterials.empty.clone());
+ tile.position.set(x,.86,z);tile.userData.plot=i;tile.castShadow=true;tile.receiveShadow=true;
+ plotGroup.add(tile);plots.push(tile);
+ // Fine plot boundary
+ const border=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.22,.15,2.22)),new THREE.LineBasicMaterial({color:0xd5e3c9,transparent:true,opacity:.35}));
+ border.position.copy(tile.position);plotGroup.add(border);
 }
 
+function addTree(x,z,scale=1,palm=false){
+ const g=new THREE.Group();g.position.set(x,.94,z);g.scale.setScalar(scale);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,.9,7),mat(0x76513a));
+ trunk.position.y=.42;trunk.castShadow=true;g.add(trunk);
+ if(palm){
+  const crown=new THREE.Group();crown.position.y=.9;
+  for(let n=0;n<7;n++){
+   const leaf=new THREE.Mesh(new THREE.ConeGeometry(.15,1.45,5),mat(n%2?0x397d5c:0x4d9669));
+   leaf.position.y=-.42;leaf.rotation.z=Math.PI/2;leaf.rotation.y=n*Math.PI*2/7;
+   leaf.scale.set(1,1,.65);leaf.castShadow=true;crown.add(leaf);
+  }g.add(crown);
+ }else{
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.56,1),mat(0x397d55));
+  crown.position.y=1.12;crown.castShadow=true;g.add(crown);
+  const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.39,1),mat(0x5b9b66));
+  crown2.position.set(.22,1.38,.04);crown2.castShadow=true;g.add(crown2);
+ }
+ land.add(g);
+}
+[[-4.7,-2.8],[-4.8,2.7],[4.8,-2.9],[4.65,2.9],[-2.8,4.7],[2.6,-4.7]].forEach((p,i)=>addTree(p[0],p[1],.75+(i%3)*.15,i%2===0));
+function addPath(){
+ const points=[new THREE.Vector3(-4.7,.87,0),new THREE.Vector3(-3.9,.88,0),new THREE.Vector3(-3.1,.88,0),new THREE.Vector3(-2.2,.88,0)];
+ const curve=new THREE.CatmullRomCurve3(points);
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.13,8,false),mat(0xd6c49a));
+ mesh.position.y=.02;land.add(mesh);
+}
+addPath();
+
+function makeWindow(x,y,z,w=.18,h=.25){
+ const win=new THREE.Mesh(new THREE.BoxGeometry(w,h,.035),new THREE.MeshStandardMaterial({color:0xb8d8dc,emissive:0x294c57,emissiveIntensity:.25,metalness:.2,roughness:.25}));
+ win.position.set(x,y,z);return win;
+}
 function makeBuilding(type){
  const group=new THREE.Group();
-
- let color=0xd6a34d;
- let height=1.2;
-
- if(type==='cafe'){
-  color=0xc58b52;
-  height=1.6;
+ const cfg={
+  kiosk:{w:1.05,h:.9,d:.9,color:0x647e89,roof:0x304b60},
+  cafe:{w:1.28,h:1.3,d:1.12,color:0xe1d5b9,roof:0x9c654d},
+  hotel:{w:1.38,h:2.05,d:1.2,color:0xc9d2d7,roof:0x405e78},
+  casino:{w:1.42,h:1.75,d:1.25,color:0xddd0a7,roof:0x5a526d}
+ }[type]||{w:1.1,h:1.2,d:1,color:0xc8d1d6,roof:0x526b7b};
+ const base=new THREE.Mesh(new THREE.BoxGeometry(cfg.w,cfg.h,cfg.d),mat(cfg.color,.68));
+ base.position.y=cfg.h/2+.1;base.castShadow=true;base.receiveShadow=true;group.add(base);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(cfg.w+.13,.16,cfg.d+.13),mat(cfg.roof,.62));
+ roof.position.y=cfg.h+.18;roof.castShadow=true;group.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.24,.56,.045),mat(0x344653));
+ door.position.set(0,.39,cfg.d/2+.025);group.add(door);
+ for(let side of [-1,1]){
+  const win=makeWindow(side*cfg.w*.28,cfg.h*.68,cfg.d/2+.025,.2,.3);group.add(win);
  }
- if(type==='hotel'){
-  color=0xe7e2d4;
-  height=2.4;
+ if(type==='hotel'||type==='casino'){
+  for(let level=0;level<2;level++)for(let side of [-1,1]){
+   const win=makeWindow(side*.3,.65+level*.47,cfg.d/2+.03,.17,.22);group.add(win);
+  }
  }
- if(type==='casino'){
-  color=0xd7b33e;
-  height=3;
+ if(type==='cafe'||type==='kiosk'){
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(cfg.w+.18,.12,.48),mat(type==='cafe'?0x8f4e42:0x3c7183));
+  awning.position.set(0,cfg.h*.66,cfg.d/2+.18);group.add(awning);
  }
-
- const base=new THREE.Mesh(
-  new THREE.BoxGeometry(1.25,height,1.1),
-  new THREE.MeshStandardMaterial({color})
- );
-
- base.position.y=height/2+0.12;
- base.castShadow=true;
- base.receiveShadow=true;
- group.add(base);
-
- const roof=new THREE.Mesh(
-  new THREE.ConeGeometry(1,0.7,4),
-  new THREE.MeshStandardMaterial({color:0x9c492c})
- );
-
- roof.position.y=height+0.47;
- roof.rotation.y=Math.PI/4;
- roof.castShadow=true;
- group.add(roof);
-
- const door=new THREE.Mesh(
-  new THREE.BoxGeometry(0.28,0.55,0.06),
-  new THREE.MeshStandardMaterial({color:0x57351f})
- );
-
- door.position.set(0,0.4+0.12,0.56);
- group.add(door);
-
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(cfg.w+.18,.12,cfg.d+.18),mat(0x87958a));
+ foundation.position.y=.08;group.add(foundation);
  return group;
 }
-
 let buildingMeshes={};
-
 function updateSelection(selection){
  plots.forEach((tile,index)=>{
-  const material=tile.material;
-
-  if(index===selection){
-   material.color.set(0xffdf62);
-   material.emissive.set(0x554000);
-  }else if(window.getPlotBuildings?.()[index]){
-   material.color.set(0x77aa55);
-   material.emissive.set(0x000000);
-  }else{
-   material.color.set(0x9bd66c);
-   material.emissive.set(0x000000);
-  }
+  const occupied=!!window.getPlotBuildings?.()[index];
+  tile.material.color.set(index===selection?0xd9bb70:occupied?0x829e79:0x91b77c);
+  tile.material.emissive.set(index===selection?0x4c3510:0x000000);
+  tile.material.emissiveIntensity=index===selection?.35:0;
  });
 }
-
 window.updateIsland3D=function(placed,selection){
- for(const mesh of Object.values(buildingMeshes)){
-  plotGroup.remove(mesh);
+ Object.values(buildingMeshes).forEach(mesh=>plotGroup.remove(mesh));buildingMeshes={};
+ for(const [key,type] of Object.entries(placed||{})){
+  const index=Number(key),tile=plots[index];if(!tile)continue;
+  const mesh=makeBuilding(type);mesh.position.set(tile.position.x,.94,tile.position.z);
+  plotGroup.add(mesh);buildingMeshes[index]=mesh;
  }
- buildingMeshes={};
-
- for(const [index,type] of Object.entries(placed||{})){
-  const tile=plots[Number(index)];
-  if(!tile)continue;
-
-  const mesh=makeBuilding(type);
-
-  mesh.position.set(
-   tile.position.x,
-   0.7,
-   tile.position.z
-  );
-
-  plotGroup.add(mesh);
-  buildingMeshes[index]=mesh;
- }
-
  updateSelection(selection??null);
 };
-
-let rotation=0;
-let tilt=0.65;
-let distance=16;
-
+let rotation=.55,tilt=.68,distance=18;
 function updateCamera(){
- camera.position.set(
-  Math.sin(rotation)*Math.cos(tilt)*distance,
-  Math.sin(tilt)*distance,
-  Math.cos(rotation)*Math.cos(tilt)*distance
- );
-
- camera.lookAt(0,0,0);
+ camera.position.set(Math.sin(rotation)*Math.cos(tilt)*distance,Math.sin(tilt)*distance,Math.cos(rotation)*Math.cos(tilt)*distance);
+ camera.lookAt(0,.25,0);
 }
-
-let pointerDown=null;
-let dragging=false;
-let previousX=0;
-let previousY=0;
-
+let pointerDown=null,dragging=false,previousX=0,previousY=0;
 renderer.domElement.addEventListener('pointerdown',event=>{
- pointerDown={
-  x:event.clientX,
-  y:event.clientY,
-  id:event.pointerId
- };
-
- dragging=true;
- previousX=event.clientX;
- previousY=event.clientY;
-
+ pointerDown={x:event.clientX,y:event.clientY};dragging=true;previousX=event.clientX;previousY=event.clientY;
  renderer.domElement.setPointerCapture(event.pointerId);
 });
-
 renderer.domElement.addEventListener('pointermove',event=>{
  if(!dragging||!pointerDown)return;
-
- const dx=event.clientX-previousX;
- const dy=event.clientY-previousY;
-
- const totalMove=Math.hypot(
-  event.clientX-pointerDown.x,
-  event.clientY-pointerDown.y
- );
-
- if(totalMove>5){
-  rotation+=dx*0.008;
-  tilt=Math.max(0.2,Math.min(1.2,tilt+dy*0.005));
+ const dx=event.clientX-previousX,dy=event.clientY-previousY;
+ if(Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y)>5){
+  rotation+=dx*.008;tilt=Math.max(.22,Math.min(1.18,tilt+dy*.005));
  }
-
- previousX=event.clientX;
- previousY=event.clientY;
+ previousX=event.clientX;previousY=event.clientY;
 });
-
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function selectPlotAt(event){
  const rect=renderer.domElement.getBoundingClientRect();
-
- pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
- pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-
+ pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
  raycaster.setFromCamera(pointer,camera);
-
  const hits=raycaster.intersectObjects(plots,false);
-
- if(hits.length){
-  window.selectPlot(hits[0].object.userData.plot);
- }
+ if(hits.length)window.selectPlot(hits[0].object.userData.plot);
 }
-
 renderer.domElement.addEventListener('pointerup',event=>{
  if(!pointerDown)return;
-
- const moved=Math.hypot(
-  event.clientX-pointerDown.x,
-  event.clientY-pointerDown.y
- );
-
- if(moved<6){
-  selectPlotAt(event);
- }
-
- pointerDown=null;
- dragging=false;
+ if(Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y)<6)selectPlotAt(event);
+ pointerDown=null;dragging=false;
 });
-
-renderer.domElement.addEventListener('pointercancel',()=>{
- pointerDown=null;
- dragging=false;
-});
-
+renderer.domElement.addEventListener('pointercancel',()=>{pointerDown=null;dragging=false;});
 renderer.domElement.addEventListener('wheel',event=>{
- event.preventDefault();
-
- distance=Math.max(
-  9,
-  Math.min(25,distance+event.deltaY*0.015)
- );
+ event.preventDefault();distance=Math.max(11,Math.min(27,distance+event.deltaY*.014));
 },{passive:false});
-
 function resize(){
- const width=container.clientWidth;
- const height=container.clientHeight;
-
- if(!width||!height)return;
-
- camera.aspect=width/height;
- camera.updateProjectionMatrix();
-
- renderer.setSize(width,height);
+ const width=container.clientWidth,height=container.clientHeight;if(!width||!height)return;
+ camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height);
 }
-
-const observer=new ResizeObserver(resize);
-observer.observe(container);
-
+const observer=new ResizeObserver(resize);observer.observe(container);
+const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
- updateCamera();
- renderer.render(scene,camera);
+ const t=clock.getElapsedTime();
+ seaRim.rotation.z=t*.035;
+ sea.position.y=-1.05+Math.sin(t*.55)*.025;
+ updateCamera();renderer.render(scene,camera);
 }
-
-resize();
-animate();
-
-window.updateIsland3D(
- window.getPlotBuildings?.()||{},
- window.getSelectedPlot?.()??null
-);
+resize();animate();
+window.updateIsland3D(window.getPlotBuildings?.()||{},window.getSelectedPlot?.()??null);
 </script>
 
 
