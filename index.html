@@ -616,7 +616,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>♟️ Schach</h3><p>Spiele Schach zu zweit mit legalen Zügen.</p><button onclick="openGame('chess')">Spielen</button></article>
  <article class="card"><h3>💎 Mines</h3><p>Finde sichere Felder und sammle Punkte – ohne Einsätze.</p><button onclick="openGame('mines')">Spielen</button></article>
  <article class="card"><h3>🧩 Symbol-Mix</h3><p>Ordne Symbole in die richtige Reihenfolge – ein kleines Denkspiel.</p><button onclick="openGame('symbolmix')">Spielen</button></article>
- <article class="card"><h3>🎟️ Lose</h3><p>Kostenlose Rubbel-Demo ohne Einsätze.</p><button onclick="openComingSoon('🎟️ Lose')">Öffnen</button></article>
+ <article class="card"><h3>🔎 Symbol-Suche</h3><p>Finde das gesuchte Symbol zwischen vielen anderen.</p><button onclick="openGame('symbolsearch')">Spielen</button></article>
  <article class="card"><h3>⚔️ Arena</h3><p>Baue deine eigene Arena.</p><button onclick="openComingSoon('⚔️ Arena')">Öffnen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichnen und kreativ sein.</p><button onclick="openComingSoon('🎨 Kritzel-Battle')">Öffnen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Verteidige deine Burg.</p><button onclick="openComingSoon('🏰 Burgwache')">Öffnen</button></article>
@@ -834,6 +834,20 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <p id="symbolStatus" class="message" role="status">Starte und merke dir die Folge!</p>
  <p class="stats" style="text-align:center">Runde: <b id="symbolRound">0</b> · Rekord: <b id="symbolBest">0</b></p>
  <button id="symbolStart" onclick="startSymbolMix()">Starten</button>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="symbolsearch" class="panel game">
+ <h2>🔎 Symbol-Suche</h2>
+ <p>Suche das oben angezeigte Symbol im Feld. Für jeden Treffer bekommst du einen Punkt. Fehler ziehen nichts ab.</p>
+ <div style="text-align:center;background:var(--card);border-radius:14px;padding:14px;margin:12px 0">
+  <div style="font-size:14px;opacity:.8">Finde dieses Symbol:</div>
+  <div id="searchTarget" style="font-size:52px;margin:5px">⭐</div>
+  <div>Punkte: <b id="searchScore">0</b> · Rekord: <b id="searchBest">0</b></div>
+ </div>
+ <div id="searchGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:430px;margin:12px auto"></div>
+ <p id="searchStatus" class="message" role="status">Drücke auf Start und finde das Symbol!</p>
+ <button id="searchStart" onclick="startSymbolSearch()">Starten</button>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
@@ -1379,6 +1393,46 @@ function guessSymbol(symbol){
   document.getElementById('symbolStatus').textContent='Richtig! Die nächste Runde wird länger.';
   window.setTimeout(nextSymbolRound,700);
  }
+}
+
+/* SYMBOL-SUCHE – kostenloses Suchspiel ohne Einsätze */
+const searchSymbols=['⭐','🍀','🍎','🚀','🐱','🎈','⚽','🌙','🍉','🎧','🦋','🔥','🌈','🐸','🍩','🎲'];
+let searchTarget='⭐',searchScore=0,searchActive=false;
+function startSymbolSearch(){
+ searchScore=0;searchActive=true;
+ document.getElementById('searchScore').textContent='0';
+ document.getElementById('searchBest').textContent=Number(data.searchBest)||0;
+ document.getElementById('searchStart').disabled=true;
+ document.getElementById('searchStatus').textContent='Los geht’s – finde das Symbol!';
+ nextSearchBoard();
+}
+function nextSearchBoard(){
+ const shuffled=[...searchSymbols].sort(()=>Math.random()-.5);
+ searchTarget=shuffled[Math.floor(Math.random()*shuffled.length)];
+ const choices=[searchTarget,...shuffled.filter(x=>x!==searchTarget).slice(0,15)].sort(()=>Math.random()-.5);
+ document.getElementById('searchTarget').textContent=searchTarget;
+ const grid=document.getElementById('searchGrid');grid.innerHTML='';
+ choices.forEach(symbol=>{
+  const b=document.createElement('button');b.type='button';b.textContent=symbol;
+  b.style.cssText='font-size:clamp(25px,6vw,36px);min-height:66px;border-radius:12px;border:2px solid #8794aa;background:#35445d;color:white;cursor:pointer';
+  b.onclick=()=>pickSearchSymbol(symbol,b);grid.appendChild(b);
+ });
+}
+function pickSearchSymbol(symbol,button){
+ if(!searchActive)return;
+ if(symbol!==searchTarget){
+  document.getElementById('searchStatus').textContent='Nicht ganz – versuch es weiter!';
+  button.style.opacity='.45';button.disabled=true;return;
+ }
+ searchScore++;
+ document.getElementById('searchScore').textContent=searchScore;
+ document.getElementById('searchStatus').textContent='Treffer! Weiter geht’s.';
+ if(searchScore>(Number(data.searchBest)||0)){
+  data.searchBest=searchScore;
+  document.getElementById('searchBest').textContent=searchScore;
+  save();
+ }
+ nextSearchBoard();
 }
 
 /* MINES – kostenloses Punkte-Minispiel ohne Einsätze */
