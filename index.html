@@ -614,7 +614,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>🎡 Roulette</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎡 Roulette')">Öffnen</button></article>
  <article class="card"><h3>🂡 Karten</h3><p>Schätze, ob die nächste Karte höher oder niedriger ist.</p><button onclick="openGame('highlow')">Spielen</button></article>
  <article class="card"><h3>♟️ Schach</h3><p>Spiele Schach zu zweit mit legalen Zügen.</p><button onclick="openGame('chess')">Spielen</button></article>
- <article class="card"><h3>💎 Mines</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('💎 Mines')">Öffnen</button></article>
+ <article class="card"><h3>💎 Mines</h3><p>Finde sichere Felder und sammle Punkte – ohne Einsätze.</p><button onclick="openGame('mines')">Spielen</button></article>
  <article class="card"><h3>🎰 Slots</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎰 Slots')">Öffnen</button></article>
  <article class="card"><h3>🎟️ Lose</h3><p>Kostenlose Rubbel-Demo ohne Einsätze.</p><button onclick="openComingSoon('🎟️ Lose')">Öffnen</button></article>
  <article class="card"><h3>⚔️ Arena</h3><p>Baue deine eigene Arena.</p><button onclick="openComingSoon('⚔️ Arena')">Öffnen</button></article>
@@ -809,6 +809,20 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <button onclick="resetChess()">Neue Partie</button>
   <button onclick="undoChessMove()">Zug zurücknehmen</button>
  </div>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="mines" class="panel game">
+ <h2>💎 Mines</h2>
+ <p>Decke sichere Felder auf und sammle möglichst viele Punkte. Es gibt keine Einsätze und keine GC-Verluste.</p>
+ <label for="minesCount">Versteckte Felder:</label>
+ <select id="minesCount" onchange="startMines()">
+  <option value="3">3 – Einfach</option><option value="5" selected>5 – Normal</option><option value="8">8 – Knifflig</option>
+ </select>
+ <div id="minesBoard" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:min(100%,420px);margin:18px auto"></div>
+ <p id="minesStatus" class="message" role="status">Starte eine Runde und suche sichere Felder!</p>
+ <p class="stats" style="text-align:center">Punkte: <b id="minesScore">0</b> · Rekord: <b id="minesBest">0</b></p>
+ <button onclick="startMines()">Neue Runde</button>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
@@ -1303,6 +1317,60 @@ function guessHighLow(direction){
  save();
 }
 
+/* MINES – kostenloses Punkte-Minispiel ohne Einsätze */
+let minesSet=new Set(),minesOpened=new Set(),minesActive=false,minesScore=0;
+function startMines(){
+ const count=Math.max(3,Math.min(8,Number(document.getElementById('minesCount').value)||5));
+ minesSet=new Set();
+ while(minesSet.size<count)minesSet.add(Math.floor(Math.random()*25));
+ minesOpened=new Set();minesActive=true;minesScore=0;
+ document.getElementById('minesScore').textContent='0';
+ document.getElementById('minesStatus').textContent='Runde läuft – finde sichere Felder!';
+ renderMines();
+}
+function renderMines(revealAll=false){
+ const board=document.getElementById('minesBoard');
+ if(!board)return;
+ board.innerHTML='';
+ for(let i=0;i<25;i++){
+  const button=document.createElement('button');
+  button.type='button';
+  button.style.cssText='aspect-ratio:1;border:2px solid #6b7892;border-radius:10px;background:#34445f;color:white;font-size:clamp(20px,5vw,32px);font-weight:bold;cursor:pointer;min-width:0';
+  if(minesOpened.has(i)||revealAll){
+   button.disabled=true;
+   if(minesSet.has(i)){button.textContent='💎';button.style.background='#9a514d';}
+   else{button.textContent='✓';button.style.background='#347b62';}
+  }else{
+   button.textContent='?';
+   button.disabled=!minesActive;
+   button.onclick=()=>pickMineCell(i);
+  }
+  board.appendChild(button);
+ }
+}
+function pickMineCell(index){
+ if(!minesActive||minesOpened.has(index))return;
+ minesOpened.add(index);
+ if(minesSet.has(index)){
+  minesActive=false;
+  document.getElementById('minesStatus').textContent='Verstecktes Feld gefunden! Deine '+minesScore+' Punkte bleiben erhalten. Starte eine neue Runde.';
+  renderMines(true);
+  return;
+ }
+ minesScore++;
+ const best=Math.max(Number(data.minesBest)||0,minesScore);
+ data.minesBest=best;
+ document.getElementById('minesScore').textContent=minesScore;
+ document.getElementById('minesBest').textContent=best;
+ document.getElementById('minesStatus').textContent='Sicher! +1 Punkt. Such weiter!';
+ save();
+ if(minesOpened.size===25-minesSet.size){
+  minesActive=false;
+  document.getElementById('minesStatus').textContent='Perfekt! Alle sicheren Felder gefunden: '+minesScore+' Punkte!';
+  renderMines(true);
+ }else renderMines();
+}
+
 /* SCHACH – legale Züge über chess.js */
 let chessGame=null;
 let chessSelected=null;
@@ -1373,6 +1441,7 @@ function openGame(id){
  closeGames();
  document.getElementById(id).classList.add('active');
  if(id==='plinko'){drawPlinkoBoard();updatePlinkoStats();}
+ if(id==='mines'){document.getElementById('minesBest').textContent=Number(data.minesBest)||0;startMines();}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
