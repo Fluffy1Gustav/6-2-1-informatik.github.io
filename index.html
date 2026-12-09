@@ -455,11 +455,17 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 </section>
 
 <section class="panel">
- <h2>Dein Profil</h2>
- <input id="username" maxlength="18" placeholder="Dein Spielername">
- <button onclick="saveName()">Namen speichern</button>
+ <h2>Dein Konto</h2>
+ <p class="stats">Melde dich an oder erstelle ein Konto. Dein Spielstand wird dann online gespeichert und ist auf anderen Geräten verfügbar.</p>
+ <input id="username" maxlength="18" autocomplete="username" placeholder="Spielername">
+ <input id="accountPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Passwort (mind. 8 Zeichen)">
+ <div>
+  <button onclick="registerAccount()">Konto erstellen</button>
+  <button onclick="loginAccount()">Anmelden</button>
+  <button onclick="logoutAccount()" id="logoutBtn" style="display:none;background:#5b3028;color:white">Abmelden</button>
+ </div>
  <div class="message" id="profileMessage"></div>
- <div class="stats">Dein Name und Spielstand werden auf diesem Gerät im Browser gespeichert.</div>
+ <div class="stats" id="accountStatus">Nicht angemeldet · Spielstand wird nur lokal gespeichert.</div>
 </section>
 
 <h2>🎮 Spiele</h2>
@@ -629,6 +635,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  7-1-3 ARCADE · Virtuelle Spielpunkte ohne Echtgeld, Einzahlungen oder Auszahlungen.
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='ggCasinoArcade_v2';
 
@@ -670,6 +677,156 @@ if(Object.keys(data.plotBuildings).length===0){
  }
 }
 
+
+/* SUPABASE KONTO + CLOUD-SPIELSTAND */
+const SUPABASE_URL='https://klddkpslzpyylssdvweo.supabase.co';
+const SUPABASE_KEY='sb_publishable_IixdWSBqu3oi6aiwNTWQXA_Z5mxbvm2';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let cloudReady=false;
+let cloudSaveTimer=null;
+
+function accountEmail(username){
+ return username.trim().toLowerCase()+'@login.713arcade.invalid';
+}
+function accountMessage(message){
+ const el=document.getElementById('profileMessage');
+ if(el)el.textContent=message;
+}
+function accountStatus(message){
+ const el=document.getElementById('accountStatus');
+ if(el)el.textContent=message;
+}
+function validUsername(username){
+ return /^[a-zA-Z0-9._-]{3,18}$/.test(username);
+}
+function setAccountUI(){
+ const loggedIn=!!currentUser;
+ document.getElementById('logoutBtn').style.display=loggedIn?'inline-block':'none';
+ document.getElementById('accountPassword').style.display=loggedIn?'none':'inline-block';
+ document.getElementById('accountStatus').textContent=loggedIn
+  ? 'Angemeldet als '+(currentUser.user_metadata?.username||data.name||'Spieler')+' · Cloud-Speicherung aktiv.'
+  : 'Nicht angemeldet · Spielstand wird nur lokal gespeichert.';
+}
+async function loadCloudSave(){
+ cloudReady=false;
+ const {data:row,error}=await supabaseClient
+  .from('player_saves').select('save_data').eq('user_id',currentUser.id).maybeSingle();
+ if(error){
+  accountMessage('Datenbankfehler: '+error.message+' · Bitte prüfe die SQL-Tabelle.');
+  return;
+ }
+ if(row && row.save_data && typeof row.save_data==='object'){
+  data={...data,...row.save_data};
+  data.buildings={kiosk:0,cafe:0,hotel:0,casino:0,...(data.buildings||{})};
+  data.plotBuildings=data.plotBuildings||{};
+  data.coins=Math.max(0,Number(data.coins)||0);
+  data.lastCollect=Number(data.lastCollect)||Date.now();
+  if(!data.name)data.name=currentUser.user_metadata?.username||'Spieler';
+  saveLocalOnly();
+  accountMessage('Willkommen zurück! Dein Cloud-Spielstand wurde geladen.');
+ }else{
+  data.name=currentUser.user_metadata?.username||data.name||'Spieler';
+  const {error:insertError}=await supabaseClient.from('player_saves').upsert({
+   user_id:currentUser.id,save_data:data,updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(insertError){
+   accountMessage('Spielstand konnte nicht angelegt werden: '+insertError.message);
+   return;
+  }
+  accountMessage('Konto verbunden! Dein bisheriger Spielstand von diesem Gerät wurde übernommen.');
+ }
+ cloudReady=true;
+ update();
+ setAccountUI();
+}
+function saveLocalOnly(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){console.warn(e);}
+}
+function queueCloudSave(){
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{
+  if(!currentUser||!cloudReady)return;
+  const {error}=await supabaseClient.from('player_saves').upsert({
+   user_id:currentUser.id,save_data:data,updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(error){
+   accountMessage('Cloud-Speichern fehlgeschlagen: '+error.message);
+  }else{
+   accountStatus('Angemeldet als '+(currentUser.user_metadata?.username||data.name||'Spieler')+' · Spielstand online gespeichert.');
+  }
+ },700);
+}
+async function registerAccount(){
+ const username=document.getElementById('username').value.trim();
+ const password=document.getElementById('accountPassword').value;
+ if(!validUsername(username)){
+  accountMessage('Spielername: 3–18 Zeichen, nur Buchstaben, Zahlen, Punkt, _ oder -.');
+  return;
+ }
+ if(password.length<8){
+  accountMessage('Dein Passwort muss mindestens 8 Zeichen haben.');
+  return;
+ }
+ accountMessage('Konto wird erstellt …');
+ const {data:result,error}=await supabaseClient.auth.signUp({
+  email:accountEmail(username),password,
+  options:{data:{username}}
+ });
+ if(error){
+  accountMessage(error.message.includes('already registered')?'Dieser Spielername ist bereits vergeben.':error.message);
+  return;
+ }
+ if(!result.session){
+  accountMessage('Fast fertig: Bitte in Supabase unter Authentication → Providers → Email die E-Mail-Bestätigung ausschalten. Danach kannst du dich mit Spielername und Passwort anmelden.');
+  return;
+ }
+ currentUser=result.user;
+ data.name=username;
+ await loadCloudSave();
+}
+async function loginAccount(){
+ const username=document.getElementById('username').value.trim();
+ const password=document.getElementById('accountPassword').value;
+ if(!validUsername(username)||!password){
+  accountMessage('Bitte Spielername und Passwort eingeben.');
+  return;
+ }
+ accountMessage('Anmeldung läuft …');
+ const {data:result,error}=await supabaseClient.auth.signInWithPassword({
+  email:accountEmail(username),password
+ });
+ if(error){
+  accountMessage('Anmeldung fehlgeschlagen. Prüfe Spielername und Passwort.');
+  return;
+ }
+ currentUser=result.user;
+ await loadCloudSave();
+}
+async function logoutAccount(){
+ if(currentUser && cloudReady) await queueCloudSaveNow();
+ await supabaseClient.auth.signOut();
+ currentUser=null;
+ cloudReady=false;
+ setAccountUI();
+ accountMessage('Du wurdest abgemeldet. Dein Online-Spielstand bleibt gespeichert.');
+}
+async function queueCloudSaveNow(){
+ if(!currentUser||!cloudReady)return;
+ const {error}=await supabaseClient.from('player_saves').upsert({
+  user_id:currentUser.id,save_data:data,updated_at:new Date().toISOString()
+ },{onConflict:'user_id'});
+ if(error)accountMessage('Speichern vor Abmeldung fehlgeschlagen: '+error.message);
+}
+async function initAccount(){
+ setAccountUI();
+ const {data:sessionData}=await supabaseClient.auth.getSession();
+ if(sessionData.session){
+  currentUser=sessionData.session.user;
+  await loadCloudSave();
+ }
+}
+
 function fmt(n){
  return Math.floor(Number(n)||0).toLocaleString('de-DE');
 }
@@ -681,6 +838,7 @@ function save(){
   console.warn('Speichern fehlgeschlagen:',e);
  }
  update();
+ if(currentUser && cloudReady) queueCloudSave();
 }
 
 function update(){
@@ -700,12 +858,10 @@ function update(){
 
 function saveName(){
  const n=document.getElementById('username').value.trim();
-
  if(!n){
   document.getElementById('profileMessage').textContent='Bitte gib einen Namen ein.';
   return;
  }
-
  data.name=n;
  save();
  document.getElementById('profileMessage').textContent='Spielername gespeichert!';
@@ -1068,6 +1224,10 @@ setInterval(()=>{
 },1000);
 
 update();
+initAccount().catch(error=>{
+ console.error('Konto konnte nicht initialisiert werden:',error);
+ accountMessage('Verbindung zu Supabase fehlgeschlagen. Bitte Seite neu laden.');
+});
 </script>
 
 <!-- THREE.JS 3D INSEL -->
