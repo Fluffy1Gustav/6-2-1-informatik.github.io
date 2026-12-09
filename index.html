@@ -3085,7 +3085,7 @@ function compactMoney(value){
 let selectedPlot=null;
 
 function buildingUpgradeLevel(plotIndex){
- return Math.max(0,Math.min(13,Number(data.plotUpgrades[plotIndex])||0));
+ return Math.max(0,Math.min(99,Number(data.plotUpgrades[plotIndex])||0));
 }
 function buildingIncome(plotIndex){
  const id=data.plotBuildings[plotIndex],b=buildings.find(item=>item.id===id);
@@ -3137,9 +3137,11 @@ function freePlotCount(){
 function renderTycoon(skipEconomy=false){
  if(!skipEconomy)processIslandEconomy();
  const income=tycoonRate();
- document.getElementById('tycoonMoney').textContent=fmt(data.islandCoins);
- document.getElementById('tycoonIncome').textContent=fmt(income);
- document.getElementById('pendingIncome').textContent=fmt(pendingTycoon());
+ document.getElementById('tycoonMoney').textContent=compactMoney(data.islandCoins);
+ document.getElementById('tycoonIncome').textContent='+'+compactMoney(income)+'/s';
+ document.getElementById('tycoonStarsHud').textContent=fmt(data.prestigeStars||0);
+ document.getElementById('tycoonStarsBonus').textContent=fmt(data.prestigeStars||0);
+ document.getElementById('pendingIncome').textContent=compactMoney(pendingTycoon());
  document.getElementById('tycoonLevel').textContent=data.level;
  document.getElementById('tycoonLevelTop').textContent=data.level;
  document.getElementById('buildCount').textContent=freePlotCount()+' FREIE GRUNDSTÜCKE';
@@ -3179,22 +3181,32 @@ function selectPlot(index){
  }
  if(window.updateIsland3D)window.updateIsland3D(data.plotBuildings,selectedPlot);
 }
+function closeBuildingDetails(){
+ selectedPlot=null;
+ document.getElementById('buildingDetails').innerHTML='';
+ document.getElementById('selectedPlot').textContent='Gebäudeauswahl geschlossen.';
+ if(window.updateIsland3D)window.updateIsland3D(data.plotBuildings,null);
+}
 function renderBuildingDetails(index){
  const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id),panel=document.getElementById('buildingDetails');
  if(!b||!panel)return;
  const level=buildingUpgradeLevel(index),current=effectiveBuildingIncome(index);
- const next=level<13?b.income*.1*residentMultiplier()*prestigeMultiplier():0;
- const upgradeCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level)),refund=Math.floor(b.price*.5);
- const storage=Number(data.plotStorage[index])||0,m=managerFor(id);
- const managerText=managerIsActive(id)?'Manager aktiv · '+formatManagerTime(m.activeUntil-Date.now()):m.unlocked?'Manager freigeschaltet · inaktiv':'Kein Manager aktiv';
- panel.innerHTML='<div class="building-detail-head"><span class="build-eyebrow">GEBÄUDEVERWALTUNG</span><h3>'+b.name+'</h3><span>Grundstück '+(Number(index)+1)+' · Stufe '+(level+1)+'</span></div>'+
- '<div class="building-detail-stats"><div><strong>'+compactMoney(current)+'/s</strong><small>Einkommen</small></div><div><strong>'+(level<13?'+'+compactMoney(next)+'/s':'MAX.')+'</strong><small>Nächste Stufe</small></div></div>'+
- '<div class="tycoon-storage">Gebäudelager: <strong>'+compactMoney(storage)+'</strong></div>'+
- '<div class="tycoon-action-row"><button onclick="collectBuilding('+index+')" '+(storage<=0?'disabled':'')+'>Gebäude-Lager einsammeln</button></div>'+
- '<div class="tycoon-tag '+(managerIsActive(id)?'live':'')+'">'+managerText+'</div>'+
- '<div class="upgrade-progress"><span>Bis Einkommen ×2,3</span><strong>×'+(1+level*.1).toFixed(1).replace('.',',')+' / ×2,3</strong></div>'+
- '<div class="upgrade-track"><i style="width:'+(level/13)*100+'%"></i></div>'+
- '<div class="building-detail-actions"><button onclick="upgradeBuilding('+index+')" '+(level>=13||data.islandCoins<upgradeCost?'disabled':'')+'>Verbessern · '+compactMoney(upgradeCost)+'</button><button class="demolish-button" onclick="demolishBuilding('+index+')">Gebäude abreißen · '+compactMoney(refund)+' zurück</button></div>';
+ const next=level<99?b.income*.1*residentMultiplier()*prestigeMultiplier():0;
+ const nextCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.12,level));
+ const refund=Math.floor(b.price*.5),storage=Number(data.plotStorage[index])||0,m=managerFor(id);
+ const storageCap=Math.max(100,current*60),storagePct=Math.min(100,storage/storageCap*100);
+ const active=managerIsActive(id),managerCost=managerUnlockCost(b);
+ const managerLabel=active?'Manager aktiv':m.unlocked?'Manager erneut aktivieren':'Manager freischalten · '+compactMoney(managerCost);
+ const managerDisabled=active||(!m.unlocked&&data.islandCoins<managerCost);
+ const accents=['#287c8b','#a84f42','#466987','#76618f','#435b6b'];
+ const accent=accents[buildings.indexOf(b)%accents.length];
+ panel.innerHTML='<div class="building-detail-head"><span class="building-level-icon" style="--building-accent:'+accent+'">'+(level+1)+'</span><div class="building-head-copy"><h3>'+b.name+'</h3><small>Stufe '+(level+1)+' von 100 · Grundstück '+(Number(index)+1)+'</small></div><button class="building-detail-close" aria-label="Schließen" onclick="closeBuildingDetails()">×</button></div>'+
+ '<div class="building-detail-stats"><div><strong>'+compactMoney(current)+'/s</strong><small>EINKOMMEN</small></div><div><strong>'+(level<99?'+'+compactMoney(next)+'/s':'MAX.')+'</strong><small>NÄCHSTE STUFE</small></div></div>'+
+ '<div class="building-upgrade-row"><button onclick="upgradeBuilding('+index+',1)" '+(level>=99||data.islandCoins<nextCost?'disabled':'')+'>↑ +1</button><button onclick="upgradeBuilding('+index+',10)" '+(level>=99?'disabled':'')+'>↑ +10</button><button onclick="upgradeBuilding('+index+',\'max\')" '+(level>=99?'disabled':'')+'>↑ Max</button></div>'+
+ '<div class="building-storage-head"><span>Lager</span><strong>'+compactMoney(storage)+' / '+compactMoney(storageCap)+'</strong></div><div class="building-storage-track"><i style="width:'+storagePct+'%"></i></div>'+
+ '<div class="building-detail-actions"><button onclick="collectBuilding('+index+')" '+(storage<=0?'disabled':'')+'>Einsammeln</button><button onclick="unlockOrActivateManager(\''+id+'\')" '+(managerDisabled?'disabled':'')+'>▣ '+managerLabel+'</button></div>'+
+ '<p class="building-manager-hint">Ein Manager sammelt für alle '+b.name+'-Gebäude.</p>'+
+ '<button class="building-demolish" onclick="demolishBuilding('+index+')">Gebäude abreißen · '+compactMoney(refund)+' Rückerstattung</button>';
 }
 
 window.selectPlot=selectPlot;
@@ -3251,18 +3263,33 @@ function buyBuilding(id){
  save();
 }
 
-function upgradeBuilding(index){
+function upgradeBuilding(index,amount=1){
  const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id);
  if(!b)return;
  const level=buildingUpgradeLevel(index);
- if(level>=13)return;
- const cost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level));
- const available=data.islandCoins;
- if(available<cost){document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für das Upgrade.';return;}
- data.islandCoins=available-cost;
- data.plotUpgrades[index]=level+1;data.level++;
- document.getElementById('tycoonMessage').textContent=b.name+' wurde verbessert.';
- save();renderBuildingDetails(index);
+ const target=amount==='max'?100:Math.min(100,level+Math.max(1,Number(amount)||1));
+ if(level>=99||target<=level)return;
+ let cost=0;
+ for(let nextLevel=level;nextLevel<target;nextLevel++)cost+=Math.round(Math.max(100,b.price*.35)*Math.pow(1.12,nextLevel));
+ if(data.islandCoins<cost){
+  if(amount==='max'){
+   let affordable=level,spent=0;
+   while(affordable<100){
+    const nextCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.12,affordable));
+    if(spent+nextCost>data.islandCoins)break;
+    spent+=nextCost;affordable++;
+   }
+   if(affordable===level){document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für das nächste Upgrade.';return;}
+   data.islandCoins-=spent;data.plotUpgrades[index]=affordable-1;data.level+=affordable-level;
+   document.getElementById('tycoonMessage').textContent=b.name+' wurde bis Stufe '+affordable+' verbessert.';
+  }else{
+   document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für dieses Upgrade.';return;
+  }
+ }else{
+  data.islandCoins-=cost;data.plotUpgrades[index]=target-1;data.level+=target-level;
+  document.getElementById('tycoonMessage').textContent=b.name+' wurde auf Stufe '+target+' verbessert.';
+ }
+ save();renderBuildingDetails(index);renderTycoon(true);
 }
 function demolishBuilding(index){
  const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id);
