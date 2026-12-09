@@ -25,6 +25,22 @@ body{
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
 }
+
+/* Eigenständige Spielansichten mit gemeinsamer Arcade-Navigation */
+#gameNav{display:none;position:sticky;top:0;z-index:90;margin:0 -18px 18px;padding:10px 14px;background:#0d1119f2;border-bottom:1px solid #3b5064;backdrop-filter:blur(14px);box-shadow:0 8px 25px #0008}
+body.game-view #gameNav{display:block}
+body.game-view main>:not(.game):not(#gameNav){display:none!important}
+#gameNav .game-nav-row{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 7px}
+#gameNav .game-nav-home{flex:0 0 auto;background:#203347;color:#eaf6ff;border:1px solid #52728d}
+#gameNav .game-nav-item{flex:0 0 auto;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;margin:0;border:1px solid #344354;border-radius:12px;background:#172230;color:#d9e8f4;font-size:11px;transition:transform .18s,border-color .18s,background .18s}
+#gameNav .game-nav-item .nav-icon{font-size:21px;line-height:1.2}
+#gameNav .game-nav-item:hover{transform:translateY(-2px);border-color:#e8bd54}
+#gameNav .game-nav-item.active{background:linear-gradient(145deg,#59451d,#273448);border-color:#e8bd54;color:#ffe4a0}
+body.game-view main{max-width:1250px}
+body.game-view .game.active{margin-top:12px;min-height:65vh;animation:gamePageIn .28s ease both}
+@keyframes gamePageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#gameNav{margin:0 -12px 14px;padding:8px 10px}#gameNav .game-nav-item{min-width:68px;padding:7px 8px}}
+
 header{
  padding:22px 16px;
  text-align:center;
@@ -624,6 +640,28 @@ input::placeholder,textarea::placeholder{color:#8390a5}
 </div>
 
 <main>
+
+<nav id="gameNav" aria-label="Spiele-Navigation">
+ <div class="game-nav-row">
+  <button type="button" class="game-nav-home" onclick="closeGames()">⌂ Hauptmenü</button>
+  <button type="button" class="game-nav-item" data-game-nav="blackjack" onclick="openGame('blackjack')"><span class="nav-icon">🃏</span>Blackjack</button>
+  <button type="button" class="game-nav-item" data-game-nav="plinko" onclick="openGame('plinko')"><span class="nav-icon">🔵</span>Plinko</button>
+  <button type="button" class="game-nav-item" data-game-nav="tycoon" onclick="openGame('tycoon')"><span class="nav-icon">🏝️</span>Tycoon</button>
+  <button type="button" class="game-nav-item" data-game-nav="raccoon" onclick="openGame('raccoon')"><span class="nav-icon">🦝</span>Raccoon</button>
+  <button type="button" class="game-nav-item" data-game-nav="highlow" onclick="openGame('highlow')"><span class="nav-icon">🂡</span>Karten</button>
+  <button type="button" class="game-nav-item" data-game-nav="chess" onclick="openGame('chess')"><span class="nav-icon">♟️</span>Schach</button>
+  <button type="button" class="game-nav-item" data-game-nav="mines" onclick="openGame('mines')"><span class="nav-icon">💎</span>Mines</button>
+  <button type="button" class="game-nav-item" data-game-nav="symbolmix" onclick="openGame('symbolmix')"><span class="nav-icon">🧩</span>Symbol-Mix</button>
+  <button type="button" class="game-nav-item" data-game-nav="symbolsearch" onclick="openGame('symbolsearch')"><span class="nav-icon">🔎</span>Symbol-Suche</button>
+  <button type="button" class="game-nav-item" data-game-nav="arena" onclick="openGame('arena')"><span class="nav-icon">⚔️</span>Arena</button>
+  <button type="button" class="game-nav-item" data-game-nav="doodle" onclick="openGame('doodle')"><span class="nav-icon">🎨</span>Kritzel</button>
+  <button type="button" class="game-nav-item" data-game-nav="castlewatch" onclick="openGame('castlewatch')"><span class="nav-icon">🏰</span>Burgwache</button>
+  <button type="button" class="game-nav-item" data-game-nav="achievements" onclick="openGame('achievements')"><span class="nav-icon">🏆</span>Erfolge</button>
+  <button type="button" class="game-nav-item" data-game-nav="comingSoon" onclick="openComingSoon('🛍️ Shop')"><span class="nav-icon">🛍️</span>Shop</button>
+  <button type="button" class="game-nav-item" data-game-nav="comingSoon" onclick="openComingSoon('📦 Kisten')"><span class="nav-icon">📦</span>Kisten</button>
+ </div>
+</nav>
+
 
 <section class="earth-menu" id="earthMainMenu" aria-label="7-1-3 Arcade Hauptmenü">
  <div class="earth-copy">
@@ -1909,37 +1947,63 @@ function renderAchievements(){
  document.getElementById('achievementPercent').textContent=Math.round(unlocked/achievementDefinitions.length*100)+'%';
 }
 
-function openComingSoon(title){
- closeGames();
- document.getElementById('comingSoonTitle').textContent=title;
- document.getElementById('comingSoon').classList.add('active');
+const arcadeGameNames={
+ blackjack:'Blackjack',plinko:'Plinko',tycoon:'Insel-Tycoon',raccoon:'Raccoon World',
+ highlow:'Karten',chess:'Schach',mines:'Mines',symbolmix:'Symbol-Mix',
+ symbolsearch:'Symbol-Suche',arena:'Arena-Baukasten',doodle:'Kritzel-Battle',
+ castlewatch:'Burgwache',achievements:'Erfolge'
+};
+function syncGameNavigation(id){
+ document.body.classList.toggle('game-view',!!id);
+ document.querySelectorAll('[data-game-nav]').forEach(btn=>{
+  const active=btn.dataset.gameNav===id;
+  btn.classList.toggle('active',active);
+  if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+ });
 }
-
-function openGame(id){
- closeGames();
- document.getElementById(id).classList.add('active');
+function openComingSoon(title){
+ closeGames(true);
+ const el=document.getElementById('comingSoon');
+ document.getElementById('comingSoonTitle').textContent=title;
+ el.classList.add('active');
+ syncGameNavigation('comingSoon');
+ const slug=title.includes('Shop')?'shop':'kisten';
+ if(location.hash!=='#'+slug)history.pushState({game:slug},'', '#'+slug);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openGame(id,fromHistory=false){
+ const el=document.getElementById(id);
+ if(!el||!el.classList.contains('game'))return;
+ closeGames(true);
+ el.classList.add('active');
+ syncGameNavigation(id);
  if(id==='plinko'){drawPlinkoBoard();updatePlinkoStats();}
  if(id==='mines'){document.getElementById('minesBest').textContent=Number(data.minesBest)||0;startMines();}
  if(id==='symbolmix'){document.getElementById('symbolBest').textContent=Number(data.symbolBest)||0;}
  if(id==='arena'){renderArena();}
  if(id==='doodle'){initDoodle();}
  if(id==='achievements'){renderAchievements();}
-
- if(id==='blackjack'&&!bj.active){
-  newRound();
- }
-
- if(id==='tycoon'){
-  renderTycoon();
- }
+ if(id==='blackjack'&&!bj.active)newRound();
+ if(id==='tycoon')renderTycoon();
+ if(!fromHistory&&location.hash!=='#'+id)history.pushState({game:id},'', '#'+id);
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-
-function closeGames(){
+function closeGames(skipHistory=false){
  stopCastleWatch();
- document.querySelectorAll('.game').forEach(x=>{
-  x.classList.remove('active');
- });
+ document.querySelectorAll('.game').forEach(x=>x.classList.remove('active'));
+ syncGameNavigation(null);
+ if(!skipHistory&&location.hash)history.pushState({},'',location.pathname+location.search);
 }
+function openGameFromHash(){
+ const key=decodeURIComponent(location.hash.replace(/^#/,''));
+ if(arcadeGameNames[key])openGame(key,true);
+ else if(key==='shop')openComingSoon('🛍️ Shop');
+ else if(key==='kisten')openComingSoon('📦 Kisten');
+ else if(key)closeGames(true);
+}
+window.addEventListener('popstate',openGameFromHash);
+window.addEventListener('hashchange',openGameFromHash);
+document.addEventListener('DOMContentLoaded',()=>{if(location.hash)openGameFromHash();});
 
 function resetData(){
  if(confirm('Möchtest du deinen lokalen Spielstand wirklich zurücksetzen?')){
