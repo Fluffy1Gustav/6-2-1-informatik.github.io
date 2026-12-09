@@ -1739,8 +1739,26 @@ async function loadCloudSave(){
  }
  if(row && row.save_data && typeof row.save_data==='object'){
   data={...data,...row.save_data};
-  data.buildings={kiosk:0,cafe:0,hotel:0,casino:0,...(data.buildings||{})};
+  data.buildings={kiosk:0,cafe:0,hotel:0,casino:0,factory:0,grandhotel:0,casinotower:0,rocket:0,amusement:0,stadium:0,lighthouse:0,observatory:0,airport:0,megatower:0,residence:0,...(data.buildings||{})};
   data.plotBuildings=data.plotBuildings||{};
+  data.plotUpgrades=data.plotUpgrades||{};
+  data.plotStorage=data.plotStorage||{};
+  data.managers=data.managers||{};
+  data.prestigeStars=Math.max(0,Number(data.prestigeStars)||0);
+  data.islandEarnedThisRun=Math.max(0,Number(data.islandEarnedThisRun)||0);
+  data.islandLifetimeEarned=Math.max(0,Number(data.islandLifetimeEarned)||0);
+  data.islandMilestoneClaims=data.islandMilestoneClaims||{};
+  data.islandCoins=Math.max(0,Number(data.islandCoins??10000)||0);
+  data.lastProductionTick=Number(data.lastProductionTick)||Date.now();
+  if(Object.keys(data.plotBuildings).length===0){
+   let slot=0;
+   for(const b of buildings){for(let n=0;n<(data.buildings[b.id]||0)&&slot<15;n++)data.plotBuildings[slot++]=b.id;}
+  }
+  if(data.islandManager||data.bakeryManager){
+   const until=Date.now()+8*60*60*1000;
+   for(const id of Object.values(data.plotBuildings)){if((data.islandManager||id==='cafe')&&!data.managers[id])data.managers[id]={unlocked:true,activeUntil:until};}
+   data.islandManager=false;data.bakeryManager=false;
+  }
   data.coins=Math.max(0,Number(data.coins)||0);
   data.lastCollect=Number(data.lastCollect)||Date.now();
   if(!data.name)data.name=currentUser.user_metadata?.username||'Spieler';
