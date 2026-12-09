@@ -619,7 +619,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>🔎 Symbol-Suche</h3><p>Finde das gesuchte Symbol zwischen vielen anderen.</p><button onclick="openGame('symbolsearch')">Spielen</button></article>
  <article class="card"><h3>⚔️ Arena-Baukasten</h3><p>Gestalte dein eigenes Spielfeld mit Hindernissen und Deko.</p><button onclick="openGame('arena')">Spielen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichne eigene Bilder oder probiere eine Zeichen-Challenge.</p><button onclick="openGame('doodle')">Spielen</button></article>
- <article class="card"><h3>🏰 Burgwache</h3><p>Verteidige deine Burg.</p><button onclick="openComingSoon('🏰 Burgwache')">Öffnen</button></article>
+ <article class="card"><h3>🏰 Burgwache</h3><p>Fange die Regenwolken ab und halte den Burghof trocken.</p><button onclick="openGame('castlewatch')">Spielen</button></article>
  <article class="card"><h3>🏆 Erfolge</h3><p>Deine Aufgaben und freigeschalteten Erfolge.</p><button onclick="openComingSoon('🏆 Erfolge')">Öffnen</button></article>
  <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
  <article class="card"><h3>📦 Kisten</h3><p>Kostenlose Überraschungsboxen ohne Kauf oder Einsatz.</p><button onclick="openComingSoon('📦 Kisten')">Öffnen</button></article>
@@ -895,6 +895,39 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
   <button onclick="clearDoodle()">🧽 Löschen</button>
   <button onclick="saveDoodle()">⬇️ Bild speichern</button>
+  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+ </div>
+</section>
+
+<section id="castlewatch" class="panel game">
+ <h2>🏰 Burgwache</h2>
+ <p>Ein Sturm zieht auf! Tippe die Regenwolken an, bevor sie den Burghof erreichen. Verfehlte Wolken kosten einen Schutzpunkt.</p>
+ <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:12px;margin:12px 0">
+  <span>🏰 Schutz: <b id="castleHealth">3</b></span>
+  <span>☁️ Gefangen: <b id="castleScore">0</b></span>
+  <span>🌧️ Welle: <b id="castleWave">1</b></span>
+ </div>
+ <div id="castleBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:430px;margin:14px auto;padding:10px;background:linear-gradient(#8dc8e8,#c5e5f1);border-radius:14px">
+  <button type="button" data-castle-cell="0" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="1" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="2" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="3" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="4" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="5" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="6" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="7" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="8" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="9" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="10" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="11" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="12" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="13" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="14" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+  <button type="button" data-castle-cell="15" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
+ </div>
+ <p id="castleStatus" class="message" role="status" style="text-align:center">Drücke auf Start, um die Burg zu beschützen!</p>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+  <button id="castleStart" onclick="startCastleWatch()">Starten</button>
   <button onclick="closeGames()">← Zurück zu den Spielen</button>
  </div>
 </section>
@@ -1443,6 +1476,65 @@ function guessSymbol(symbol){
  }
 }
 
+/* BURGWACHE – freundliches Reaktionsspiel */
+let castleTimer=null,castleActive=false,castleHealth=3,castleScore=0,castleWave=1,castleTarget=-1,castleLeft=0;
+function resetCastleBoard(){
+ document.querySelectorAll('[data-castle-cell]').forEach(b=>{
+  b.textContent='🌿';b.disabled=!castleActive;b.style.background='#dff1f7';
+ });
+}
+function startCastleWatch(){
+ if(castleTimer)clearTimeout(castleTimer);
+ castleActive=true;castleHealth=3;castleScore=0;castleWave=1;castleLeft=10;castleTarget=-1;
+ document.getElementById('castleHealth').textContent=castleHealth;
+ document.getElementById('castleScore').textContent=castleScore;
+ document.getElementById('castleWave').textContent=castleWave;
+ document.getElementById('castleStart').disabled=true;
+ document.getElementById('castleStatus').textContent='Der Sturm beginnt – tippe die Wolken an!';
+ resetCastleBoard();showCastleCloud();
+}
+function showCastleCloud(){
+ if(!castleActive)return;
+ if(castleLeft<=0){
+  castleWave++;castleLeft=10;
+  document.getElementById('castleWave').textContent=castleWave;
+  document.getElementById('castleStatus').textContent='Super! Die nächste Welle kommt.';
+ }
+ const cells=[...document.querySelectorAll('[data-castle-cell]')];
+ castleTarget=Math.floor(Math.random()*cells.length);
+ const b=cells[castleTarget];b.textContent='☁️';b.disabled=false;b.style.background='#fff3c4';
+ const speed=Math.max(420,1050-(castleWave-1)*65);
+ castleTimer=setTimeout(()=>{
+  if(!castleActive||castleTarget<0)return;
+  b.textContent='🌿';b.disabled=false;b.style.background='#dff1f7';
+  castleTarget=-1;castleHealth--;
+  document.getElementById('castleHealth').textContent=castleHealth;
+  if(castleHealth<=0){endCastleWatch();return;}
+  castleLeft--;showCastleCloud();
+ },speed);
+}
+function catchCastleCloud(button){
+ if(!castleActive||button.textContent!=='☁️')return;
+ if(castleTimer)clearTimeout(castleTimer);
+ button.textContent='💧';button.disabled=true;button.style.background='#b8e4f5';
+ castleTarget=-1;castleScore++;
+ document.getElementById('castleScore').textContent=castleScore;
+ document.getElementById('castleStatus').textContent='Gut aufgepasst! Die Burg bleibt trocken.';
+ castleLeft--;castleTimer=setTimeout(showCastleCloud,180);
+}
+function endCastleWatch(){
+ castleActive=false;if(castleTimer)clearTimeout(castleTimer);castleTimer=null;castleTarget=-1;
+ document.getElementById('castleStart').disabled=false;
+ document.getElementById('castleStatus').textContent='Der Sturm ist vorbei! Du hast '+castleScore+' Wolken abgefangen. Starte für eine neue Runde.';
+ document.querySelectorAll('[data-castle-cell]').forEach(b=>b.disabled=true);
+}
+document.querySelectorAll('[data-castle-cell]').forEach(b=>{
+ b.addEventListener('click',()=>catchCastleCloud(b));
+});
+function stopCastleWatch(){
+ castleActive=false;if(castleTimer)clearTimeout(castleTimer);castleTimer=null;castleTarget=-1;
+}
+
 /* KRITZEL-BATTLE – Zeichenfläche */
 let doodleColor='#111827',doodleDrawing=false,doodleLast=null;
 const doodlePrompts=['Male einen Roboter!','Zeichne ein Fantasie-Tier!','Male eine verrückte Pizza!','Zeichne eine kleine Insel!','Male ein Raumschiff!','Zeichne dein Traumhaus!','Male einen freundlichen Drachen!','Zeichne einen lustigen Pokal!'];
@@ -1697,6 +1789,7 @@ function openGame(id){
 }
 
 function closeGames(){
+ stopCastleWatch();
  document.querySelectorAll('.game').forEach(x=>{
   x.classList.remove('active');
  });
