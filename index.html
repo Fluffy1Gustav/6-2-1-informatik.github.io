@@ -2680,10 +2680,12 @@ function openGame(id,fromHistory=false){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function setTycoonTab(tab,button){
- document.querySelectorAll('#tycoonBottomNav .tycoon-tab').forEach(el=>el.setAttribute('aria-selected',el===button?'true':'false'));
- const targets={insel:document.getElementById('island3D'),manager:document.getElementById('buildingList'),sterne:document.getElementById('tycoonMessage'),geld:document.getElementById('tycoonMoney'),top:document.getElementById('tycoonMessage')};
- const target=targets[tab];
- if(target&&tab!=='sterne'&&tab!=='top')target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ document.querySelectorAll('#tycoonBottomNav .tycoon-tab').forEach(el=>el.setAttribute('aria-selected',el.dataset.tycoonTab===tab?'true':'false'));
+ document.querySelectorAll('#tycoon .tycoon-tab-view').forEach(el=>el.classList.toggle('active',el.id==='tycoonView'+tab.charAt(0).toUpperCase()+tab.slice(1)));
+ if(tab==='top')loadIslandIncomeLeaderboard();
+ if(tab==='manager')renderManagerTab();
+ if(tab==='sterne')renderPrestigeTab();
+ if(tab==='geld')renderMoneyTab();
 }
 
 function closeGames(skipHistory=false){
