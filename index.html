@@ -938,6 +938,98 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
 .tycoon-manager-card,.tycoon-milestone,.tycoon-rank-row,.tycoon-prestige-card{background:#1b1b1d;border:1px solid #39393e;border-radius:12px;padding:12px;margin:9px 0}.tycoon-manager-card,.tycoon-milestone{display:flex;align-items:center;justify-content:space-between;gap:10px}.tycoon-manager-card .meta,.tycoon-milestone .meta{min-width:0;flex:1}.tycoon-manager-card b,.tycoon-milestone b{display:block;color:#f4f4f5;font-size:14px}.tycoon-manager-card small,.tycoon-milestone small{display:block;color:#a1a1aa;font-size:12px;line-height:1.45;margin-top:4px}.tycoon-manager-card button,.tycoon-milestone button{flex:0 0 auto;min-width:94px}.tycoon-manager-card button:disabled,.tycoon-milestone button:disabled{opacity:.45;cursor:not-allowed}.tycoon-tag{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;margin-bottom:4px}.tycoon-tag.live{color:#86efac}
 .tycoon-big-number{font-size:clamp(25px,4vw,36px);font-weight:800;color:#f4d27b;display:block;margin:5px 0}.tycoon-prestige-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.tycoon-prestige-grid>div{background:#1b1b1d;border:1px solid #39393e;border-radius:10px;padding:12px}.tycoon-prestige-grid small{display:block;color:#a1a1aa;font-size:11px}.tycoon-prestige-grid strong{display:block;color:#fff;font-size:20px;margin-top:4px}.tycoon-warning{color:#fca5a5;font-size:12px;line-height:1.5;margin:10px 0}
 .tycoon-rank-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;margin:7px 0}.tycoon-rank-place{font-weight:800;color:#f4d27b}.tycoon-rank-name{min-width:0;overflow-wrap:anywhere;color:#f4f4f5;font-weight:600}.tycoon-rank-score{font-variant-numeric:tabular-nums;color:#d4d4d8;font-weight:700;font-size:12px;text-align:right}.tycoon-rank-row.self{border-color:#d6ad4f;background:#292316}#tycoonBottomNav .notification-dot{display:none}#tycoonBottomNav.has-rewards [data-tycoon-tab="geld"] .notification-dot{display:block}@media(prefers-reduced-motion:reduce){.tycoon-tab-view{animation:none}}
+
+/* TYCOON – DARK ISLAND DASHBOARD */
+#tycoon.tycoon-screen{background:#0d0e10!important;border:1px solid #252629!important;padding:clamp(10px,1.4vw,18px)!important;color:#f5f5f5;overflow:visible}
+#tycoon .tycoon-layout{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(330px,1fr);gap:14px;align-items:stretch}
+#tycoon .island-area{position:relative;min-width:0;min-height:720px;padding:18px;background:radial-gradient(ellipse at 50% 42%,#1d3340 0%,#101a23 47%,#0b1118 100%);border:1px solid #29343d;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+#tycoon .tycoon-hud{position:absolute;z-index:5;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#tycoon .tycoon-cashbox{min-width:190px;padding:13px 16px;background:rgba(9,10,12,.82);backdrop-filter:blur(16px);border:1px solid #ffffff20;border-radius:15px;box-shadow:0 10px 28px #0005;display:flex;flex-direction:column;gap:3px}
+#tycoon .tycoon-cashbox small{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#a1a1aa}
+#tycoon .tycoon-cashbox strong{font-size:clamp(24px,3vw,34px);line-height:1.12;color:#fff;font-weight:900;letter-spacing:-1px}
+#tycoon .tycoon-cashbox span{font-size:13px;color:#86efac;font-weight:800}
+#tycoon .tycoon-hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#tycoon .tycoon-event-pill,#tycoon .tycoon-stars-pill{padding:9px 13px;border-radius:999px;background:#111318e8;border:1px solid #ffffff20;color:#f4f4f5;font-size:12px;font-weight:800;box-shadow:0 8px 20px #0004;backdrop-filter:blur(12px)}
+#tycoon .tycoon-event-pill{background:#153b69;border-color:#3678bd;color:#bfdbfe}
+#tycoon .tycoon-event-pill[hidden]{display:none}
+#tycoon .tycoon-stars-pill{color:#facc15}
+#tycoon .island-title{margin:76px 0 0;color:#e5e7eb;font-size:13px;letter-spacing:2.4px;text-shadow:0 2px 8px #000}
+#tycoon .island-help{color:#a1a1aa;margin:7px 0 0;font-size:11px}
+#tycoon #island3D{flex:1;min-height:430px;height:clamp(430px,54vw,660px);margin:0 -4px;background:radial-gradient(ellipse at center,#1d3946 0%,#0b151d00 68%);border-radius:16px}
+#tycoon .island-level-line{margin:0 0 12px;color:#8b929b;font-size:10px;letter-spacing:1.5px;text-align:center}
+#tycoon .island-level-line strong{color:#d4d4d8}
+#tycoon .tycoon-collect-main{width:min(440px,92%);align-self:center;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 2px;padding:15px 24px;border:0;border-radius:999px;background:#facc15;color:#111;font-size:15px;font-weight:900;box-shadow:0 9px 26px #facc1533}
+#tycoon .tycoon-collect-main strong{font-size:14px;font-weight:900}
+#tycoon .build-menu{min-width:0;max-height:850px;overflow-y:auto;padding:14px;background:#121212;border:1px solid #292929;border-radius:20px;box-shadow:0 16px 38px #0005;scrollbar-color:#454545 #171717}
+#tycoon #tycoonBottomNav{position:sticky;top:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:-2px -2px 17px;padding:5px;background:#1b1b1d;border:1px solid #303034;border-radius:13px}
+#tycoon .tycoon-tab{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0;padding:9px 3px;background:transparent;border:1px solid transparent;border-radius:9px;color:#929299;font-size:10px;font-weight:800;box-shadow:none}
+#tycoon .tycoon-tab[aria-selected=true]{background:#303034;border-color:#414146;color:#fff}
+#tycoon .tycoon-tab[data-tycoon-tab=sterne][aria-selected=true]{color:#facc15}
+#tycoon .tycoon-tab .notification-dot{position:absolute;right:9px;top:6px;width:7px;height:7px;border-radius:50%;background:#ef4444;display:none}
+#tycoon .tycoon-tab-view{display:none}
+#tycoon .tycoon-tab-view.active{display:block;animation:tycoonPanelIn .18s ease-out}
+@keyframes tycoonPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#tycoon .build-menu-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 9px}
+#tycoon .build-menu-heading h3{margin:3px 0 0;color:#f4f4f5;font-size:19px}
+#tycoon .build-eyebrow{font-size:9px;letter-spacing:1.4px;color:#85858d;font-weight:900}
+#tycoon .build-count{color:#a1a1aa;font-size:9px;white-space:nowrap}
+#tycoon .tycoon-section-intro{font-size:12px;color:#9999a1;line-height:1.55;margin:0 0 15px}
+#tycoon #selectedPlot{font-size:11px;color:#a1a1aa;margin:8px 0}
+#tycoon .building-option{background:#1b1b1e;border:1px solid #303034;border-radius:12px;padding:12px;margin:9px 0;align-items:flex-start}
+#tycoon .building-info b{display:block;color:#f4f4f5;font-size:13px}
+#tycoon .building-info small{color:#9999a1;font-size:10px;line-height:1.4}
+#tycoon .building-category{font-size:8px;color:#85858d;letter-spacing:1px}
+#tycoon .building-metrics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;color:#929299;font-size:9px}
+#tycoon .building-metrics strong{color:#e4e4e7}
+#tycoon .building-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:10px;background:#303036;color:#facc15;font-size:11px;font-weight:900}
+#tycoon .building-option button,#tycoon .tycoon-manager-card button,#tycoon .tycoon-milestone button{font-size:10px;padding:8px 10px;background:#343438;color:#f4f4f5;border:1px solid #48484e;box-shadow:none}
+#tycoon .tycoon-storage{color:#a1a1aa;font-size:10px;margin-top:8px}
+#tycoon .tycoon-storage strong{color:#f4f4f5}
+#tycoon .collect-button{width:100%;margin:12px 0;background:#29292d;color:#f4f4f5;border:1px solid #414147;font-size:11px}
+#tycoon .tycoon-manager-card,#tycoon .tycoon-milestone{background:#1b1b1e;border:1px solid #303034;border-radius:12px;padding:12px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#tycoon .tycoon-manager-card .meta,#tycoon .tycoon-milestone .meta{min-width:0;display:flex;flex-direction:column;gap:5px}
+#tycoon .tycoon-manager-card b,#tycoon .tycoon-milestone b{color:#f4f4f5;font-size:12px}
+#tycoon .tycoon-manager-card small,#tycoon .tycoon-milestone small{color:#9999a1;font-size:10px;line-height:1.4}
+#tycoon .tycoon-tag{color:#a1a1aa;background:#29292d;border:1px solid #414147;border-radius:999px;padding:5px 8px;font-size:9px;width:max-content;max-width:100%}
+#tycoon .tycoon-tag.live{color:#86efac;border-color:#285c3d;background:#10291b}
+#tycoon .tycoon-prestige-card,#tycoon .tycoon-prestige-grid>div{background:#1b1b1e;border:1px solid #303034;border-radius:12px;padding:14px}
+#tycoon .tycoon-prestige-card{display:flex;flex-direction:column;gap:8px;color:#facc15}
+#tycoon .tycoon-big-number{font-size:27px;color:#f4f4f5}
+#tycoon .tycoon-prestige-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#tycoon .tycoon-prestige-grid>div{display:flex;flex-direction:column;gap:5px}
+#tycoon .tycoon-prestige-grid small{color:#9999a1;font-size:9px}
+#tycoon .tycoon-prestige-grid strong{color:#f4f4f5;font-size:14px}
+#tycoon .tycoon-warning{color:#fca5a5;background:#351a1a;border:1px solid #653333;border-radius:10px;padding:10px;font-size:10px;line-height:1.5}
+#tycoon .tycoon-rank-row{display:grid;grid-template-columns:35px minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px;background:#1b1b1e;border:1px solid #303034;border-radius:10px;margin:7px 0;font-size:11px}
+#tycoon .tycoon-rank-place{color:#facc15;font-weight:900}
+#tycoon .tycoon-rank-name{color:#e4e4e7;overflow-wrap:anywhere}
+#tycoon .tycoon-rank-score{color:#86efac;font-weight:800}
+#tycoon .tycoon-rank-row.self{border-color:#b38b19;background:#29230f}
+#tycoon .message{color:#d4d4d8;background:#1b1b1e;border:1px solid #303034}
+#tycoon .tycoon-exit{background:#202024;color:#a1a1aa;border:1px solid #343438;font-size:11px}
+/* Selected building detail */
+#tycoon .building-detail-head{display:grid;grid-template-columns:44px minmax(0,1fr) 30px;align-items:center;gap:10px;padding:12px;background:#1c1c1e;border:1px solid #343438;border-radius:13px}
+#tycoon .building-level-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:var(--building-accent,#315c70);color:#fff;font-size:18px;font-weight:900}
+#tycoon .building-head-copy{min-width:0}
+#tycoon .building-head-copy h3{margin:0;color:#fff;font-size:15px}
+#tycoon .building-head-copy small{display:block;color:#a1a1aa;font-size:10px;margin-top:3px}
+#tycoon .building-detail-close{width:30px;height:30px;margin:0;padding:0;background:#303034;color:#d4d4d8;border:1px solid #48484e;border-radius:9px;font-size:16px}
+#tycoon .building-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+#tycoon .building-detail-stats>div{min-width:0;padding:12px;background:#1c1c1e;border:1px solid #303034;border-radius:11px}
+#tycoon .building-detail-stats strong{display:block;color:#fff;font-size:15px;overflow-wrap:anywhere}
+#tycoon .building-detail-stats small{display:block;color:#929299;font-size:9px;letter-spacing:1px;margin-top:4px}
+#tycoon .building-upgrade-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}
+#tycoon .building-upgrade-row button{margin:0;padding:10px 3px;background:#29292d;border:1px solid #414147;color:#f4f4f5;font-size:11px}
+#tycoon .building-storage-head{display:flex;justify-content:space-between;gap:8px;color:#a1a1aa;font-size:10px;margin:12px 1px 6px}
+#tycoon .building-storage-head strong{color:#e4e4e7}
+#tycoon .building-storage-track{height:6px;background:#343438;border-radius:999px;overflow:hidden}
+#tycoon .building-storage-track i{display:block;height:100%;background:#f97316;border-radius:999px;transition:width .25s}
+#tycoon .building-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 5px}
+#tycoon .building-detail-actions button{margin:0;min-width:0;padding:10px 6px;background:#29292d;color:#f4f4f5;border:1px solid #414147;font-size:10px}
+#tycoon .building-manager-hint{margin:6px 2px 12px;color:#929299;font-size:9px;line-height:1.45}
+#tycoon .building-demolish{width:100%;margin:0;padding:9px;background:#351b1b!important;color:#fca5a5!important;border:1px solid #653333!important;font-size:10px}
+@media(max-width:900px){#tycoon .tycoon-layout{grid-template-columns:minmax(0,1fr)}#tycoon .build-menu{max-height:none;overflow:visible}#tycoon .island-area{min-height:620px}#tycoon #island3D{height:480px}}
+@media(max-width:520px){#tycoon .island-area{min-height:530px;padding:10px}#tycoon .tycoon-cashbox{min-width:150px;padding:10px 12px}#tycoon .tycoon-cashbox strong{font-size:23px}#tycoon .tycoon-event-pill,#tycoon .tycoon-stars-pill{font-size:10px;padding:7px 9px}#tycoon #island3D{height:390px;min-height:390px}}
 </style>
 </head>
 
@@ -1220,69 +1312,42 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
 </section>
 
 <!-- INSEL TYCOON -->
-<section id="tycoon" class="panel game">
- <h2>🏝️ Insel-Tycoon</h2>
- <p>Entwickle dein eigenes Inselprojekt. Errichte Gebäude, erwirtschafte Einnahmen und erweitere dein Areal.</p>
-
- <div class="tycoon-stats">
-  <span><small>INSEL-GUTHABEN</small><strong id="tycoonMoney">10.000</strong></span>
-  <span><small>EINNAHMEN / SEK.</small><strong id="tycoonIncome">0</strong></span>
-  <span><small>INSEL-LEVEL</small><strong id="tycoonLevelTop">1</strong></span>
- </div>
-
-
-
+<section id="tycoon" class="panel game tycoon-screen">
  <div class="tycoon-layout">
   <div class="island-area">
-   <div class="island-title">🏝️ DEINE 3D-INSEL</div>
-   <div class="island-help">Ziehen = Drehen · Mausrad = Zoomen · Klick = Grundstück auswählen</div>
+   <div class="tycoon-hud">
+    <div class="tycoon-cashbox"><small>INSELKASSE</small><strong id="tycoonMoney">10.000</strong><span id="tycoonIncome">+$0/s</span></div>
+    <div class="tycoon-hud-right"><div id="tycoonEventPill" class="tycoon-event-pill" hidden>EVENT AKTIV</div><div class="tycoon-stars-pill">★ <span id="tycoonStarsHud">0</span> · +<span id="tycoonStarsBonus">0</span> %</div></div>
+   </div>
+   <div class="island-title">DEINE INSEL</div>
+   <div class="island-help">Ziehen = Drehen · Mausrad = Zoomen · Gebäude anklicken = verwalten</div>
    <div id="island3D"></div>
-
-   <div class="island-level-line">
-    ENTWICKLUNGSSTUFE <strong id="tycoonLevel">1</strong>
-   </div>
-
-   <button class="collect-button" onclick="collectTycoon()">
-    Einnahmen dem Inselkonto gutschreiben
-   </button>
-
-   <div class="island-pending-line">
-    Noch nicht gutgeschrieben <strong id="pendingIncome">0</strong> Insel-Geld
-   </div>
+   <div class="island-level-line">ENTWICKLUNGSSTUFE <strong id="tycoonLevel">1</strong><span id="tycoonLevelTop" hidden>1</span></div>
+   <button class="tycoon-collect-main" onclick="collectTycoon()"><span aria-hidden="true">◉</span> Alles einsammeln <strong id="pendingIncome">$0</strong></button>
   </div>
-
-  <div class="build-menu">
- <nav id="tycoonBottomNav" aria-label="Insel-Navigation">
-  <button type="button" class="tycoon-tab" data-tycoon-tab="insel" aria-selected="true" onclick="setTycoonTab('insel',this)">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Insel</span>
-  </button>
-  <button type="button" class="tycoon-tab" data-tycoon-tab="manager" aria-selected="false" onclick="setTycoonTab('manager',this)">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg><span>Manager</span>
-  </button>
-  <button type="button" class="tycoon-tab" data-tycoon-tab="sterne" aria-selected="false" onclick="setTycoonTab('sterne',this)">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Sterne</span>
-  </button>
-  <button type="button" class="tycoon-tab" data-tycoon-tab="geld" aria-selected="false" onclick="setTycoonTab('geld',this)">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M2 6h20v4H2zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6Zm0 0h3.5A2.5 2.5 0 1 0 13 3.5V6Z"/></svg><i class="notification-dot" aria-label="Neue Mitteilung"></i><span>Geld</span>
-  </button>
-  <button type="button" class="tycoon-tab" data-tycoon-tab="top" aria-selected="false" onclick="setTycoonTab('top',this)">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/></svg><span>Top</span>
-  </button>
- </nav>
-
+  <aside class="build-menu">
+   <nav id="tycoonBottomNav" aria-label="Insel-Navigation">
+    <button type="button" class="tycoon-tab" data-tycoon-tab="insel" aria-selected="true" onclick="setTycoonTab('insel',this)">⌂<span>Insel</span></button>
+    <button type="button" class="tycoon-tab" data-tycoon-tab="manager" aria-selected="false" onclick="setTycoonTab('manager',this)">▣<span>Manager</span></button>
+    <button type="button" class="tycoon-tab" data-tycoon-tab="sterne" aria-selected="false" onclick="setTycoonTab('sterne',this)">★<span>Sterne</span></button>
+    <button type="button" class="tycoon-tab" data-tycoon-tab="geld" aria-selected="false" onclick="setTycoonTab('geld',this)">◇<i class="notification-dot" aria-label="Neue Mitteilung"></i><span>Geld</span></button>
+    <button type="button" class="tycoon-tab" data-tycoon-tab="top" aria-selected="false" onclick="setTycoonTab('top',this)">♜<span>Top</span></button>
+   </nav>
    <section id="tycoonViewInsel" class="tycoon-tab-view active">
-    <div class="build-menu-heading"><div><span class="build-eyebrow">INSELENTWICKLUNG</span><h3>Gebäude & Sammeln</h3></div><span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span></div>
-    <p class="tycoon-section-intro">Deine Gebäude produzieren laufend Geld in ihre eigenen Lager. Sammle einzelne Gebäude oder alles auf einmal ein.</p>
+    <div class="build-menu-heading"><div><span class="build-eyebrow">INSELENTWICKLUNG</span><h3>Gebäude & Infrastruktur</h3></div><span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span></div>
+    <p class="tycoon-section-intro">Wähle ein Gebäude auf deiner Insel aus oder errichte neue Gebäude auf freien Grundstücken.</p>
     <div id="selectedPlot">Grundstück auswählen, um ein Gebäude zu errichten.</div><div id="buildingDetails"></div>
-    <div class="tycoon-action-row"><button class="collect-button" onclick="collectTycoon()">Alles einsammeln</button></div><div id="buildingList"></div>
+    <div class="tycoon-action-row"><button class="collect-button" onclick="collectTycoon()">Lager einsammeln</button></div><div id="buildingList"></div>
    </section>
-   <section id="tycoonViewManager" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">AUTOMATISIERUNG</span><h3>Manager-Zentrale</h3></div></div><p class="tycoon-section-intro">Schalte für jeden Gebäudetyp einen Manager frei. Ein aktivierter Manager sammelt 8 Stunden lang automatisch das Lager aller Gebäude dieses Typs ein.</p><div id="tycoonManagerList"></div></section>
+   <section id="tycoonViewManager" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">AUTOMATISIERUNG</span><h3>Manager-Zentrale</h3></div></div><p class="tycoon-section-intro">Manager sammeln die Lager aller Gebäude eines Typs automatisch ein.</p><div id="tycoonManagerList"></div></section>
    <section id="tycoonViewSterne" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">PRESTIGE-SYSTEM</span><h3>Insel-Sterne</h3></div></div><div id="tycoonPrestigeView"></div></section>
-   <section id="tycoonViewGeld" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">BONUSPROGRAMM</span><h3>Meilensteine</h3></div></div><p class="tycoon-section-intro">Erreiche Insel-Ziele und hole deine Belohnungen in GC ab. GC ist die Hauptwährung der Webseite.</p><div id="tycoonMilestoneList"></div></section>
-   <section id="tycoonViewTop" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">GLOBALER VERGLEICH</span><h3>Einkommens-Rangliste</h3></div><button type="button" onclick="loadIslandIncomeLeaderboard()">Aktualisieren</button></div><p class="tycoon-section-intro">Sortiert nach aktuellem Einkommen pro Sekunde. Dein eigener Platz wird ebenfalls angezeigt.</p><div id="tycoonLeaderboardStatus" class="tycoon-tag">Rangliste wird geladen …</div><div id="tycoonLeaderboardList"></div></section>
-  </div>
+   <section id="tycoonViewGeld" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">BONUSPROGRAMM</span><h3>Meilensteine</h3></div></div><p class="tycoon-section-intro">Erreiche Insel-Ziele und hole deine Belohnungen in GC ab.</p><div id="tycoonMilestoneList"></div></section>
+   <section id="tycoonViewTop" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">GLOBALER VERGLEICH</span><h3>Einkommens-Rangliste</h3></div><button type="button" onclick="loadIslandIncomeLeaderboard()">Aktualisieren</button></div><p class="tycoon-section-intro">Sortiert nach aktuellem Einkommen pro Sekunde.</p><div id="tycoonLeaderboardStatus" class="tycoon-tag">Rangliste wird geladen …</div><div id="tycoonLeaderboardList"></div></section>
+  </aside>
  </div>
-
+ <div class="message" id="tycoonMessage"></div>
+ <button class="tycoon-exit" onclick="closeGames()">Zurück zu den Spielen</button>
+</section>
  <div class="message" id="tycoonMessage"></div>
  <button onclick="closeGames()">Zurück zu den Spielen</button>
 </section>
