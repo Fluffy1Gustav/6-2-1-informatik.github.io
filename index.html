@@ -850,6 +850,25 @@ button:disabled{box-shadow:none}
 @media(max-width:700px){#island3D{height:340px!important}}
 
 
+.building-detail-head{margin:14px 0 10px;padding-bottom:10px;border-bottom:1px solid #34485d}
+.building-detail-head h3{margin:3px 0;color:#f1f5f9}
+.building-detail-head>span:last-child{font-size:11px;color:#9eafbf}
+.building-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.building-detail-stats>div{padding:12px;background:#1a2a3c;border:1px solid #34485d;border-radius:9px}
+.building-detail-stats strong{display:block;color:#e8c879;font-size:17px}
+.building-detail-stats small{color:#a7b6c5}
+.upgrade-progress{display:flex;justify-content:space-between;gap:8px;margin:12px 0 6px;color:#a7b6c5;font-size:11px}
+.upgrade-progress strong{color:#e8c879}
+.upgrade-track{height:6px;border-radius:9px;background:#26384a;overflow:hidden}
+.upgrade-track i{display:block;height:100%;background:#c9a85d;border-radius:9px}
+.building-detail-actions{display:grid;gap:8px;margin:12px 0}
+.building-detail-actions button,.tycoon-manager button{width:100%;font-size:12px}
+.building-detail-actions .demolish-button{background:#482a2a;border:1px solid #774444;color:#ffd2d2}
+.tycoon-manager{display:flex;align-items:center;gap:10px;padding:12px;background:#172b2c;border:1px solid #3d6661;border-radius:10px}
+.tycoon-manager>div{flex:1;min-width:0}
+.tycoon-manager b,.tycoon-manager small{display:block}
+.tycoon-manager small{font-size:10px;color:#aac2bd;margin-top:4px;line-height:1.4}
+.tycoon-manager button{width:auto;white-space:nowrap}
 /* Insel-Tycoon – 15-stufiger Gebäudekatalog */
 .build-menu{max-height:820px;overflow:auto}
 .building-option{background:linear-gradient(145deg,#182638,#111c2a);border:1px solid #34485d;align-items:flex-start}
@@ -1216,6 +1235,7 @@ button:disabled{box-shadow:none}
     <span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span>
    </div>
    <div id="selectedPlot">Grundstück auswählen, um ein Gebäude zu errichten.</div>
+   <div id="buildingDetails"></div>
    <div id="buildingList"></div>
   </div>
  </div>
@@ -1527,6 +1547,10 @@ data.buildings={
 };
 
 data.plotBuildings=data.plotBuildings||{};
+data.plotUpgrades=data.plotUpgrades||{};
+data.bakeryManager=!!data.bakeryManager;
+data.bakeryStorage=Math.max(0,Number(data.bakeryStorage)||0);
+data.lastManagerTick=Number(data.lastManagerTick)||Date.now();
 data.coins=Math.max(0,Number(data.coins)||0);
 // Insel-Tycoon nutzt ein eigenes Guthaben, vollständig getrennt von GC.
 data.islandCoins=Math.max(0,Number(data.islandCoins??10000)||0);
@@ -2903,7 +2927,7 @@ const buildings=[
  {id:'observatory',name:'Sternwarte',code:'SW',category:'FORSCHUNG',description:'Erforscht den Himmel und das Weltall.',price:160000000000000,income:40000000000},
  {id:'airport',name:'Flughafen',code:'FH',category:'VERKEHR',description:'Verbindet die Insel mit der ganzen Welt.',price:2500000000000000,income:325000000000},
  {id:'megatower',name:'Mega-Turm',code:'MT',category:'MEGA-PROJEKT',description:'Ein gigantisches Bauwerk über der Insel.',price:40000000000000000,income:2500000000000},
- {id:'residence',name:'Wohnhaus',code:'WH',category:'WOHNEN',description:'Bringt Einwohner auf die Insel und stärkt ihre Wirtschaft.',price:650000000000000000,income:20000000000000}
+ {id:'residence',name:'Einwohner',code:'EW',category:'BEVÖLKERUNG',description:'Jeder Einwohner steigert die Einnahmen aller Gebäude um 1%.',price:2000,income:0}
 ];
 
 function compactMoney(value){
@@ -2919,15 +2943,49 @@ function compactMoney(value){
 
 let selectedPlot=null;
 
-function tycoonRate(){
- return buildings.reduce((sum,b)=>{
-  return sum+(data.buildings[b.id]||0)*b.income;
- },0);
+function buildingUpgradeLevel(plotIndex){
+ return Math.max(0,Math.min(13,Number(data.plotUpgrades[plotIndex])||0));
 }
-
+function buildingIncome(plotIndex){
+ const id=data.plotBuildings[plotIndex];
+ const b=buildings.find(item=>item.id===id);
+ if(!b)return 0;
+ return b.income*(1+buildingUpgradeLevel(plotIndex)*.1);
+}
+function residentMultiplier(){
+ return 1+(Number(data.buildings.residence)||0)*.01;
+}
+function tycoonRate(){
+ let base=0;
+ for(const [plot,id] of Object.entries(data.plotBuildings)){
+  if(id==='residence')continue;
+  base+=buildingIncome(plot);
+ }
+ return base*residentMultiplier();
+}
+function bakeryRate(){
+ let total=0;
+ for(const [plot,id] of Object.entries(data.plotBuildings)){
+  if(id==='cafe')total+=buildingIncome(plot);
+ }
+ return total*residentMultiplier();
+}
 function pendingTycoon(){
  const seconds=Math.max(0,(Date.now()-data.lastCollect)/1000);
  return Math.floor(seconds*tycoonRate());
+}
+function managerAutoCollect(){
+ if(!data.bakeryManager)return;
+ const now=Date.now();
+ const seconds=Math.max(0,Math.min(5,(now-data.lastManagerTick)/1000));
+ data.lastManagerTick=now;
+ const gain=bakeryRate()*seconds;
+ data.bakeryStorage=Math.min(5400,data.bakeryStorage+gain);
+ if(data.bakeryStorage>=5400){
+  data.islandCoins+=data.bakeryStorage;
+  data.bakeryStorage=0;
+  data.lastCollect=now;
+ }
 }
 
 function freePlotCount(){
@@ -2935,9 +2993,11 @@ function freePlotCount(){
 }
 
 function renderTycoon(){
+ managerAutoCollect();
  const income=tycoonRate();
 
  document.getElementById('tycoonMoney').textContent=fmt(data.islandCoins);
+ document.getElementById('tycoonIncome').textContent=fmt(income);
  document.getElementById('tycoonIncome').textContent=fmt(income);
  document.getElementById('pendingIncome').textContent=fmt(pendingTycoon());
  document.getElementById('tycoonLevel').textContent=data.level;
@@ -2986,20 +3046,48 @@ function renderTycoon(){
 }
 
 function selectPlot(index){
- if(data.plotBuildings[index]){
-  document.getElementById('selectedPlot').textContent=
-   'Dieses Grundstück ist bereits bebaut. Wähle ein freies Feld.';
-  return;
- }
-
  selectedPlot=index;
-
- document.getElementById('selectedPlot').textContent=
-  'Freies Grundstück '+(index+1)+' ausgewählt. Wähle ein freigeschaltetes Gebäude aus der Liste.';
-
- if(window.updateIsland3D){
-  window.updateIsland3D(data.plotBuildings,selectedPlot);
+ const id=data.plotBuildings[index];
+ if(id){
+  const b=buildings.find(item=>item.id===id);
+  renderBuildingDetails(index);
+  document.getElementById('selectedPlot').textContent=(b?b.name:'Gebäude')+' · Grundstück '+(index+1)+' ausgewählt';
+ }else{
+  document.getElementById('selectedPlot').textContent=
+   'Freies Grundstück '+(index+1)+' ausgewählt. Wähle ein freigeschaltetes Gebäude aus der Liste.';
+  document.getElementById('buildingDetails').innerHTML='';
  }
+ if(window.updateIsland3D)window.updateIsland3D(data.plotBuildings,selectedPlot);
+}
+function renderBuildingDetails(index){
+ const id=data.plotBuildings[index];
+ const b=buildings.find(item=>item.id===id);
+ const panel=document.getElementById('buildingDetails');
+ if(!b||!panel)return;
+ const level=buildingUpgradeLevel(index);
+ const current=buildingIncome(index)*residentMultiplier();
+ const next=level<13?b.income*.1*residentMultiplier():0;
+ const upgradeCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level));
+ const refund=Math.floor(b.price*.5);
+ const bakeryManager=id==='cafe'?`
+  <div class="tycoon-manager">
+   <div><b>Bäckerei-Manager</b><small>Ein Manager sammelt für alle Bäckerei-Gebäude. Lager: ${compactMoney(data.bakeryStorage)} / ${compactMoney(5400)}</small></div>
+   <button onclick="hireBakeryManager()" ${data.bakeryManager?'disabled':''}>${data.bakeryManager?'Eingestellt':'Manager · '+compactMoney(2310)}</button>
+  </div>`: '';
+ panel.innerHTML=`
+  <div class="building-detail-head"><span class="build-eyebrow">GEBÄUDEVERWALTUNG</span><h3>${b.name}</h3><span>Grundstück ${Number(index)+1} · Stufe ${level+1}</span></div>
+  <div class="building-detail-stats">
+   <div><strong>${compactMoney(current)}/s</strong><small>Einkommen</small></div>
+   <div><strong>${level<13?'+'+compactMoney(next)+'/s':'MAX.'}</strong><small>Nächste Stufe</small></div>
+  </div>
+  <div class="upgrade-progress"><span>Bis Einkommen ×2,3</span><strong>×${(1+level*.1).toFixed(1).replace('.',',')} / ×2,3</strong></div>
+  <div class="upgrade-track"><i style="width:${(level/13)*100}%"></i></div>
+  <div class="building-detail-actions">
+   <button onclick="upgradeBuilding(${index})" ${level>=13||data.islandCoins+pendingTycoon()<upgradeCost?'disabled':''}>Verbessern · ${compactMoney(upgradeCost)}</button>
+   <button class="demolish-button" onclick="demolishBuilding(${index})">Gebäude abreißen · ${compactMoney(refund)} zurück</button>
+  </div>
+  ${bakeryManager}
+ `;
 }
 
 window.selectPlot=selectPlot;
@@ -3057,6 +3145,41 @@ function buyBuilding(id){
  save();
 }
 
+function upgradeBuilding(index){
+ const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id);
+ if(!b)return;
+ const level=buildingUpgradeLevel(index);
+ if(level>=13)return;
+ const cost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.65,level));
+ const available=data.islandCoins+pendingTycoon();
+ if(available<cost){document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für das Upgrade.';return;}
+ data.islandCoins=available-cost;data.lastCollect=Date.now();
+ data.plotUpgrades[index]=level+1;data.level++;
+ document.getElementById('tycoonMessage').textContent=b.name+' wurde verbessert.';
+ save();renderBuildingDetails(index);
+}
+function demolishBuilding(index){
+ const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id);
+ if(!b)return;
+ const refund=Math.floor(b.price*.5);
+ data.islandCoins+=refund;
+ delete data.plotBuildings[index];delete data.plotUpgrades[index];
+ data.buildings[id]=Math.max(0,(data.buildings[id]||0)-1);
+ selectedPlot=index;
+ document.getElementById('selectedPlot').textContent='Freies Grundstück '+(Number(index)+1)+' · Gebäude wurde abgerissen.';
+ document.getElementById('buildingDetails').innerHTML='';
+ save();
+}
+function hireBakeryManager(){
+ if(data.bakeryManager)return;
+ const cost=2310,available=data.islandCoins+pendingTycoon();
+ if(available<cost){document.getElementById('tycoonMessage').textContent='Du brauchst '+compactMoney(cost)+' für den Manager.';return;}
+ data.islandCoins=available-cost;data.lastCollect=Date.now();
+ data.bakeryManager=true;data.lastManagerTick=Date.now();
+ document.getElementById('tycoonMessage').textContent='Bäckerei-Manager eingestellt. Er sammelt für alle Bäckerei-Gebäude.';
+ save();
+ if(selectedPlot!==null)renderBuildingDetails(selectedPlot);
+}
 function collectTycoon(){
  const earned=pendingTycoon();
 
@@ -3258,7 +3381,7 @@ window.updateIsland3D=function(placed,selection){
  Object.values(buildingMeshes).forEach(mesh=>plotGroup.remove(mesh));buildingMeshes={};
  for(const [key,type] of Object.entries(placed||{})){
   const index=Number(key),tile=plots[index];if(!tile)continue;
-  const mesh=makeBuilding(type);mesh.position.set(tile.position.x,.94,tile.position.z);
+  const mesh=makeBuilding(type);mesh.position.set(tile.position.x,.94,tile.position.z);mesh.traverse(part=>{part.userData.plot=index;});
   plotGroup.add(mesh);buildingMeshes[index]=mesh;
  }
  updateSelection(selection??null);
@@ -3286,8 +3409,12 @@ function selectPlotAt(event){
  const rect=renderer.domElement.getBoundingClientRect();
  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
  raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(plots,false);
- if(hits.length)window.selectPlot(hits[0].object.userData.plot);
+ const buildingHits=raycaster.intersectObjects(Object.values(buildingMeshes),true);
+ const plotHits=raycaster.intersectObjects(plots,false);
+ const firstBuilding=buildingHits[0];
+ const firstPlot=plotHits[0];
+ if(firstBuilding&&(!firstPlot||firstBuilding.distance<firstPlot.distance))window.selectPlot(firstBuilding.object.userData.plot);
+ else if(firstPlot)window.selectPlot(firstPlot.object.userData.plot);
 }
 renderer.domElement.addEventListener('pointerup',event=>{
  if(!pointerDown)return;
