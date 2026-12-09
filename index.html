@@ -698,6 +698,7 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
   <button type="button" class="game-nav-item" data-game-nav="doodle" onclick="openGame('doodle')"><span class="nav-icon">🎨</span>Kritzel</button>
   <button type="button" class="game-nav-item" data-game-nav="castlewatch" onclick="openGame('castlewatch')"><span class="nav-icon">🏰</span>Burgwache</button>
   <button type="button" class="game-nav-item" data-game-nav="labyrinth" onclick="openGame('labyrinth')"><span class="nav-icon">🌀</span>Labyrinth</button>
+  <button type="button" class="game-nav-item" data-game-nav="reaction" onclick="openGame('reaction')"><span class="nav-icon">⚡</span>Reaktionstest</button>
   <button type="button" class="game-nav-item" data-game-nav="achievements" onclick="openGame('achievements')"><span class="nav-icon">🏆</span>Erfolge</button>
   <button type="button" class="game-nav-item" data-game-nav="shop" onclick="openComingSoon('🛍️ Shop')"><span class="nav-icon">🛍️</span>Shop</button>
   <button type="button" class="game-nav-item" data-game-nav="kisten" onclick="openComingSoon('📦 Kisten')"><span class="nav-icon">📦</span>Kisten</button>
@@ -808,6 +809,7 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichne eigene Bilder oder probiere eine Zeichen-Challenge.</p><button onclick="openGame('doodle')">Spielen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Fange die Regenwolken ab und halte den Burghof trocken.</p><button onclick="openGame('castlewatch')">Spielen</button></article>
  <article class="card"><h3>🌀 Sternen-Labyrinth</h3><p>Finde den Weg durch das Labyrinth, sammle alle Sterne und erreiche den Ausgang.</p><button onclick="openGame('labyrinth')">Spielen</button></article>
+ <article class="card"><h3>⚡ Reaktions-Labor</h3><p>Warte auf das Signal und teste, wie schnell du reagieren kannst. Dein Rekord bleibt gespeichert.</p><button onclick="openGame('reaction')">Spielen</button></article>
  <article class="card"><h3>🏆 Erfolge</h3><p>Schalte Auszeichnungen durch deine Fortschritte frei.</p><button onclick="openGame('achievements')">Ansehen</button></article>
  <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
  <article class="card"><h3>📦 Kisten</h3><p>Kostenlose Überraschungsboxen ohne Kauf oder Einsatz.</p><button onclick="openComingSoon('📦 Kisten')">Öffnen</button></article>
@@ -1175,6 +1177,18 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
  <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,440px);margin:16px auto"></div>
  <p id="memoryStatus" class="message" role="status" style="text-align:center">Starte eine neue Partie!</p>
  <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button onclick="startMemory()">↻ Neue Partie</button><button onclick="closeGames()">← Zurück zu den Spielen</button></div>
+</section>
+
+<section id="reaction" class="panel game">
+ <h2>⚡ Reaktions-Labor</h2>
+ <p>Drücke auf Start und warte, bis das Feld grün wird. Tippe dann so schnell wie möglich. Nicht zu früh klicken!</p>
+ <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;background:var(--card);padding:12px;border-radius:12px;margin:12px 0">
+  <span>⏱️ Letzter Versuch: <b id="reactionLast">–</b></span>
+  <span>🏆 Bestzeit: <b id="reactionBest">–</b></span>
+ </div>
+ <button id="reactionPad" type="button" onclick="reactionClick()" style="display:grid;place-items:center;width:min(100%,520px);min-height:230px;margin:18px auto;border:0;border-radius:20px;background:#34445c;color:white;font-size:clamp(24px,5vw,38px);font-weight:800;box-shadow:0 12px 30px #0003;cursor:pointer">Bereit?</button>
+ <p id="reactionStatus" class="message" role="status" style="text-align:center">Starte einen Versuch und warte auf Grün!</p>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button id="reactionStart" onclick="startReactionTest()">▶ Start</button><button onclick="resetReactionTest()">↻ Zurücksetzen</button><button onclick="closeGames()">← Zurück zu den Spielen</button></div>
 </section>
 
 <section id="comingSoon" class="panel game">
@@ -1742,6 +1756,60 @@ function guessSymbol(symbol){
 
 
 
+
+/* REAKTIONS-LABOR */
+let reactionTimer=null,reactionState='idle',reactionStartedAt=0;
+function resetReactionTest(){
+ stopReactionTest();reactionState='idle';
+ const pad=document.getElementById('reactionPad');if(!pad)return;
+ pad.style.background='#34445c';pad.textContent='Bereit?';
+ document.getElementById('reactionLast').textContent='–';
+ document.getElementById('reactionBest').textContent=Number(data.reactionBest)?data.reactionBest+' ms':'–';
+ document.getElementById('reactionStatus').textContent='Starte einen Versuch und warte auf Grün!';
+ document.getElementById('reactionStart').disabled=false;
+}
+function startReactionTest(){
+ if(reactionTimer)clearTimeout(reactionTimer);
+ reactionState='waiting';
+ const pad=document.getElementById('reactionPad');
+ pad.style.background='#b7791f';pad.textContent='Warte auf GRÜN …';
+ document.getElementById('reactionStatus').textContent='Noch nicht klicken!';
+ document.getElementById('reactionStart').disabled=true;
+ reactionTimer=window.setTimeout(()=>{
+  reactionTimer=null;
+  if(reactionState!=='waiting')return;
+  reactionState='ready';reactionStartedAt=performance.now();
+  pad.style.background='#16834a';pad.textContent='JETZT KLICKEN!';
+  document.getElementById('reactionStatus').textContent='Jetzt!';
+ },1200+Math.random()*2800);
+}
+function reactionClick(){
+ const pad=document.getElementById('reactionPad');
+ if(reactionState==='waiting'){
+  if(reactionTimer)clearTimeout(reactionTimer);reactionTimer=null;
+  reactionState='early';pad.style.background='#a83232';pad.textContent='Zu früh!';
+  document.getElementById('reactionStatus').textContent='Du warst zu schnell. Starte einen neuen Versuch.';
+  document.getElementById('reactionStart').disabled=false;return;
+ }
+ if(reactionState==='ready'){
+  const ms=Math.round(performance.now()-reactionStartedAt);
+  reactionState='done';pad.style.background='#34445c';pad.textContent=ms+' ms';
+  document.getElementById('reactionLast').textContent=ms+' ms';
+  if(!Number(data.reactionBest)||ms<Number(data.reactionBest)){
+   data.reactionBest=ms;save();
+   document.getElementById('reactionBest').textContent=ms+' ms';
+   document.getElementById('reactionStatus').textContent='Neuer Rekord! 🏆';
+  }else{
+   document.getElementById('reactionStatus').textContent='Gut gemacht! Versuch, deine Bestzeit zu schlagen.';
+  }
+  document.getElementById('reactionStart').disabled=false;
+ }
+}
+function stopReactionTest(){
+ if(reactionTimer)clearTimeout(reactionTimer);
+ reactionTimer=null;reactionState='idle';
+}
+
 /* CHALLENGE-RAD – nur Kreativ-Aufgaben, keine Preise oder Einsätze */
 const challengePrompts=[
  'Zeichne ein Tier aus dem Weltall!','Erfinde einen Namen für eine neue Insel!',
@@ -2212,7 +2280,7 @@ const arcadeGameNames={
  blackjack:'Blackjack',plinko:'Plinko',tycoon:'Insel-Tycoon',raccoon:'Raccoon World',
  highlow:'Karten',chess:'Schach',mines:'Mines',symbolmix:'Symbol-Mix',
  symbolsearch:'Symbol-Suche',arena:'Arena-Baukasten',doodle:'Kritzel-Battle',
- castlewatch:'Burgwache',labyrinth:'Sternen-Labyrinth',challengewheel:'Challenge-Rad',memory:'Memory',achievements:'Erfolge'
+ castlewatch:'Burgwache',labyrinth:'Sternen-Labyrinth',challengewheel:'Challenge-Rad',memory:'Memory',reaction:'Reaktions-Labor',achievements:'Erfolge'
 };
 function syncGameNavigation(id){
  document.body.classList.toggle('game-view',!!id);
@@ -2247,6 +2315,7 @@ function openGame(id,fromHistory=false){
  if(id==='labyrinth'){startMaze();}
  if(id==='challengewheel'){resetChallengeWheel();}
  if(id==='memory'){startMemory();}
+ if(id==='reaction'){resetReactionTest();}
  if(id==='blackjack'&&!bj.active)newRound();
  if(id==='tycoon')renderTycoon();
  if(!fromHistory&&location.hash!=='#'+id)history.pushState({game:id},'', '#'+id);
@@ -2254,6 +2323,7 @@ function openGame(id,fromHistory=false){
 }
 function closeGames(skipHistory=false){
  stopCastleWatch();
+ stopReactionTest();
  document.querySelectorAll('.game').forEach(x=>x.classList.remove('active'));
  syncGameNavigation(null);
  if(!skipHistory&&location.hash)history.pushState({},'',location.pathname+location.search);
