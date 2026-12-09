@@ -1794,6 +1794,23 @@ function setAccountUI(){
   ? 'Angemeldet als '+(currentUser.user_metadata?.username||data.name||'Spieler')+' · Cloud-Speicherung aktiv.'
   : 'Nicht angemeldet · Spielstand wird nur lokal gespeichert.';
 }
+function initializeFreshTycoonValues(){
+ data.islandCoins=10000;
+ data.level=1;
+ data.buildings=Object.fromEntries(buildings.map(b=>[b.id,0]));
+ data.plotBuildings={};
+ data.plotUpgrades={};
+ data.plotStorage={};
+ data.managers={};
+ data.prestigeStars=0;
+ data.islandEarnedThisRun=0;
+ data.islandLifetimeEarned=0;
+ data.islandMilestoneClaims={};
+ data.islandManager=false;
+ data.bakeryManager=false;
+ data.lastProductionTick=Date.now();
+ data.tycoonFreshStartV1=true;
+}
 async function loadCloudSave(){
  cloudReady=false;
  const {data:row,error}=await supabaseClient
@@ -1826,10 +1843,12 @@ async function loadCloudSave(){
   }
   data.coins=Math.max(0,Number(data.coins)||0);
   data.lastCollect=Number(data.lastCollect)||Date.now();
+  if(!data.tycoonFreshStartV1)initializeFreshTycoonValues();
   if(!data.name)data.name=currentUser.user_metadata?.username||'Spieler';
   saveLocalOnly();
   accountMessage('Willkommen zurück! Dein Cloud-Spielstand wurde geladen.');
  }else{
+  if(!data.tycoonFreshStartV1)initializeFreshTycoonValues();
   data.name=currentUser.user_metadata?.username||data.name||'Spieler';
   const {error:insertError}=await supabaseClient.from('player_saves').upsert({
    user_id:currentUser.id,save_data:data,updated_at:new Date().toISOString()
