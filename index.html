@@ -502,6 +502,12 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 .plinko-chip{padding:8px 12px;border:1px solid #806326;border-radius:9px;background:#201b10;color:#f1d17d;font-weight:bold;font-size:13px}
 .plinko-controls{text-align:center;margin:14px 0}
 .plinko-note{text-align:center;color:#aaa;font-size:13px;line-height:1.5}
+.plinko-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px auto;max-width:620px}
+.plinko-settings>div{background:#201b10;border:1px solid #806326;border-radius:10px;padding:10px}
+.plinko-settings label{display:block;color:#e8bd54;font-size:13px;font-weight:bold;margin:0 0 7px}
+.plinko-settings select{width:100%;padding:10px;border-radius:8px;background:#101010;color:#fff;border:1px solid #806326}
+.plinko-toggle{width:100%;margin:0;padding:9px}
+@media(max-width:520px){.plinko-settings{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -681,14 +687,19 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <p>Eine kostenlose Kugel pro Runde – keine Einsätze. Sammle virtuelle GC-Bonuspunkte je nach Zielfeld.</p>
  <div class="plinko-wrap">
   <canvas id="plinkoBoard" class="plinko-board" width="680" height="500" aria-label="Plinko-Spielbrett"></canvas>
-  <div class="plinko-info">
-   <span class="plinko-chip">🎯 Kostenlose Runde</span>
-   <span class="plinko-chip">🔵 Kugeln: <span id="plinkoDrops">0</span></span>
-   <span class="plinko-chip">⭐ GC gesammelt: <span id="plinkoEarned">0</span></span>
+  <div class="plinko-settings">
+   <div><label for="plinkoDifficulty">Schwierigkeit</label><select id="plinkoDifficulty" onchange="setPlinkoDifficulty(this.value)"><option value="Niedrig">Niedrig</option><option value="Mittel" selected>Mittel</option><option value="Hoch">Hoch</option></select></div>
+   <div><label for="plinkoRows">Reihen</label><select id="plinkoRows" onchange="setPlinkoRows(this.value)"><option>8</option><option selected>10</option><option>12</option><option>14</option><option>16</option></select></div>
+   <div><label for="plinkoSound">Sound</label><button id="plinkoSound" type="button" class="plinko-toggle" onclick="togglePlinkoSound()">🔊 An</button></div>
   </div>
-  <div class="plinko-controls"><button id="plinkoDropBtn" onclick="dropPlinkoBall()">🔵 Kugel fallen lassen</button></div>
-  <div class="message" id="plinkoMessage" aria-live="polite">Drücke auf „Kugel fallen lassen“!</div>
-  <p class="plinko-note">Die Kugel vergibt Bonuspunkte. Es werden keine GC abgezogen.</p>
+  <div class="plinko-info">
+   <span class="plinko-chip">🔵 Bälle: <span id="plinkoDrops">0</span></span>
+   <span class="plinko-chip">🏆 Bester Bonus: <span id="plinkoBest">–</span></span>
+   <span class="plinko-chip">⭐ GC gesammelt: +<span id="plinkoEarned">0</span></span>
+  </div>
+  <div class="plinko-controls"><button id="plinkoDropBtn" onclick="dropPlinkoBall()">🔵 Ball fallen lassen</button></div>
+  <p class="plinko-note">Tipp: Leertaste lässt einen Ball fallen. Alles ist kostenlos – es werden keine GC abgezogen.</p>
+  <div class="message" id="plinkoMessage" aria-live="polite">Drücke auf „Ball fallen lassen“!</div>
  </div>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
@@ -1174,7 +1185,7 @@ function saveName(){
 function openGame(id){
  closeGames();
  document.getElementById(id).classList.add('active');
- if(id==='plinko')drawPlinkoBoard();
+ if(id==='plinko'){drawPlinkoBoard();updatePlinkoStats();}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
@@ -1217,14 +1228,38 @@ const plinkoMultipliers=[0.5,1,1.5,2,3,2,1.5,1,0.5];
 let plinkoBusy=false;
 let plinkoDrops=Number(data.plinkoDrops)||0;
 let plinkoEarned=Number(data.plinkoEarned)||0;
+let plinkoBest=Number(data.plinkoBest)||0;
+let plinkoRows=10;
+let plinkoDifficulty='Mittel';
+let plinkoSoundOn=true;
+function setPlinkoDifficulty(value){plinkoDifficulty=value;drawPlinkoBoard();}
+function setPlinkoRows(value){plinkoRows=Math.max(8,Math.min(16,Number(value)||10));drawPlinkoBoard();}
+function togglePlinkoSound(){
+ plinkoSoundOn=!plinkoSoundOn;
+ document.getElementById('plinkoSound').textContent=plinkoSoundOn?'🔊 An':'🔇 Aus';
+}
+function plinkoBeep(){
+ if(!plinkoSoundOn)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=560;
+  gain.gain.setValueAtTime(0.045,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.12);
+  osc.start();osc.stop(ctx.currentTime+0.12);
+  osc.onended=()=>ctx.close();
+ }catch(e){}
+}
 function drawPlinkoBoard(ball=null,highlight=-1){
  const canvas=document.getElementById('plinkoBoard');if(!canvas)return;
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);
- const rows=10,top=45,left=58,right=w-58,spacing=(right-left)/10;
+ const rows=plinkoRows,top=45,left=58,right=w-58;
+ const vertical=(h-105)/Math.max(8,rows);
  ctx.strokeStyle='#4b3b20';ctx.lineWidth=1;
  for(let row=0;row<rows;row++){
-  const count=row+3,step=(right-left)/(count-1),y=top+row*34;
+  const count=row+3,step=(right-left)/(count-1),y=top+row*vertical;
   for(let col=0;col<count;col++){
    const x=w/2-(step*(count-1))/2+col*step;
    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#d9b45e';ctx.fill();
@@ -1233,45 +1268,52 @@ function drawPlinkoBoard(ball=null,highlight=-1){
  const bins=plinkoMultipliers.length,bw=(right-left)/bins;
  for(let i=0;i<bins;i++){
   const x=left+i*bw;
-  ctx.fillStyle=i===highlight?'#e8bd54':'#302716';ctx.fillRect(x+2,top+rows*34+8,bw-4,38);
-  ctx.fillStyle=i===highlight?'#171207':'#f1d17d';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(plinkoMultipliers[i]+'×',x+bw/2,top+rows*34+33);
+  ctx.fillStyle=i===highlight?'#e8bd54':'#302716';ctx.fillRect(x+2,top+rows*vertical+8,bw-4,38);
+  ctx.fillStyle=i===highlight?'#171207':'#f1d17d';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(plinkoMultipliers[i]+'×',x+bw/2,top+rows*vertical+33);
  }
  if(ball){ctx.beginPath();ctx.arc(ball.x,ball.y,10,0,Math.PI*2);ctx.fillStyle='#f6f1e7';ctx.fill();ctx.strokeStyle='#d6ad58';ctx.lineWidth=3;ctx.stroke();}
 }
 function updatePlinkoStats(){
- const d=document.getElementById('plinkoDrops'),e=document.getElementById('plinkoEarned');
- if(d)d.textContent=fmt(plinkoDrops);if(e)e.textContent=fmt(plinkoEarned);
+ const d=document.getElementById('plinkoDrops'),e=document.getElementById('plinkoEarned'),b=document.getElementById('plinkoBest');
+ if(d)d.textContent=fmt(plinkoDrops);if(e)e.textContent=fmt(plinkoEarned);if(b)b.textContent=plinkoBest?fmt(plinkoBest)+' GC':'–';
 }
 function dropPlinkoBall(){
  if(plinkoBusy)return;
  const canvas=document.getElementById('plinkoBoard');if(!canvas)return;
  plinkoBusy=true;const btn=document.getElementById('plinkoDropBtn');btn.disabled=true;
- const rows=10,top=45,left=58,right=canvas.width-58;
+ const rows=plinkoRows,top=45,left=58,right=canvas.width-58,vertical=(canvas.height-105)/rows;
  let path=[],x=canvas.width/2,y=18;
+ const sway=plinkoDifficulty==='Niedrig'?0.55:plinkoDifficulty==='Hoch'?1.0:0.75;
  for(let row=0;row<rows;row++){
   const count=row+3,step=(right-left)/(count-1),direction=Math.random()<0.5?-1:1;
-  x+=direction*(step/2)*(0.65+Math.random()*0.7);
-  x=Math.max(left+8,Math.min(right-8,x));y=top+row*34;
+  x+=direction*(step/2)*(sway+Math.random()*0.55);
+  x=Math.max(left+8,Math.min(right-8,x));y=top+row*vertical;
   path.push({x,y});
  }
  const bucket=Math.max(0,Math.min(plinkoMultipliers.length-1,Math.round((x-left)/(right-left)*(plinkoMultipliers.length-1))));
- path.push({x:left+(bucket+0.5)*(right-left)/plinkoMultipliers.length,y:top+rows*34+26});
+ path.push({x:left+(bucket+0.5)*(right-left)/plinkoMultipliers.length,y:top+rows*vertical+26});
  let frame=0;const frames=path.length*5;
  function animate(){
   frame++;const index=Math.min(path.length-1,Math.floor(frame/5));
   const prev=path[Math.max(0,index-1)],next=path[index],t=(frame%5)/5;
-  const ball={x:prev.x+(next.x-prev.x)*t,y:prev.y+(next.y-prev.y)*t};
-  drawPlinkoBoard(ball,frame>=frames?bucket:-1);
+  drawPlinkoBoard({x:prev.x+(next.x-prev.x)*t,y:prev.y+(next.y-prev.y)*t},frame>=frames?bucket:-1);
   if(frame<frames){requestAnimationFrame(animate);return;}
   const multiplier=plinkoMultipliers[bucket],reward=Math.max(5,Math.round(10*multiplier));
-  plinkoDrops++;plinkoEarned+=reward;data.plinkoDrops=plinkoDrops;data.plinkoEarned=plinkoEarned;data.coins+=reward;
+  plinkoDrops++;plinkoEarned+=reward;plinkoBest=Math.max(plinkoBest,reward);
+  data.plinkoDrops=plinkoDrops;data.plinkoEarned=plinkoEarned;data.plinkoBest=plinkoBest;data.coins+=reward;
   document.getElementById('plinkoMessage').textContent='🎉 '+multiplier+'× getroffen – +'+fmt(reward)+' GC Bonuspunkte!';
-  updatePlinkoStats();save();plinkoBusy=false;btn.disabled=false;
+  plinkoBeep();updatePlinkoStats();save();plinkoBusy=false;btn.disabled=false;
   setTimeout(()=>drawPlinkoBoard(),700);
  }
  document.getElementById('plinkoMessage').textContent='Die Kugel fällt …';
  requestAnimationFrame(animate);
 }
+document.addEventListener('keydown',event=>{
+ const panel=document.getElementById('plinko');
+ if(event.code!=='Space'||!panel||!panel.classList.contains('active'))return;
+ if(event.target&&['INPUT','TEXTAREA','SELECT','BUTTON'].includes(event.target.tagName))return;
+ event.preventDefault();dropPlinkoBall();
+});
 
 /* BLACKJACK */
 
