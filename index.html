@@ -687,7 +687,8 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
   <button type="button" class="game-nav-item" data-game-nav="plinko" onclick="openGame('plinko')"><span class="nav-icon">🔵</span>Plinko</button>
   <button type="button" class="game-nav-item" data-game-nav="tycoon" onclick="openGame('tycoon')"><span class="nav-icon">🏝️</span>Tycoon</button>
   <button type="button" class="game-nav-item" data-game-nav="raccoon" onclick="openGame('raccoon')"><span class="nav-icon">🦝</span>Raccoon</button>
-  <button type="button" class="game-nav-item" data-game-nav="roulette" onclick="openComingSoon('🎡 Roulette')"><span class="nav-icon">🎡</span>Roulette</button>
+  <button type="button" class="game-nav-item" data-game-nav="challengewheel" onclick="openGame('challengewheel')"><span class="nav-icon">🎡</span>Challenge-Rad</button>
+  <button type="button" class="game-nav-item" data-game-nav="memory" onclick="openGame('memory')"><span class="nav-icon">🧠</span>Memory
   <button type="button" class="game-nav-item" data-game-nav="highlow" onclick="openGame('highlow')"><span class="nav-icon">🂡</span>Karten</button>
   <button type="button" class="game-nav-item" data-game-nav="chess" onclick="openGame('chess')"><span class="nav-icon">♟️</span>Schach</button>
   <button type="button" class="game-nav-item" data-game-nav="mines" onclick="openGame('mines')"><span class="nav-icon">💎</span>Mines</button>
@@ -796,7 +797,8 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
   <p>Hilf deinem Waschbären beim Sammeln von Snacks und verbessere seine Welt.</p>
   <button onclick="openGame('raccoon')">Spielen</button>
  </article>
- <article class="card"><h3>🎡 Roulette</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎡 Roulette')">Öffnen</button></article>
+ <article class="card"><h3>🎡 Challenge-Rad</h3><p>Drehe das Rad und lass dir eine lustige Kreativ-Aufgabe geben – ohne Einsätze oder Gewinne.</p><button onclick="openGame('challengewheel')">Spielen</button></article>
+ <article class="card"><h3>🧠 Memory</h3><p>Finde alle passenden Symbolpaare und verbessere deinen Bestwert.</p><button onclick="openGame('memory')">Spielen</button></article>
  <article class="card"><h3>🂡 Karten</h3><p>Schätze, ob die nächste Karte höher oder niedriger ist.</p><button onclick="openGame('highlow')">Spielen</button></article>
  <article class="card"><h3>♟️ Schach</h3><p>Spiele Schach zu zweit mit legalen Zügen.</p><button onclick="openGame('chess')">Spielen</button></article>
  <article class="card"><h3>💎 Mines</h3><p>Finde sichere Felder und sammle Punkte – ohne Einsätze.</p><button onclick="openGame('mines')">Spielen</button></article>
@@ -1148,6 +1150,31 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
  </div>
  <div id="achievementList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0"></div>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="challengewheel" class="panel game">
+ <h2>🎡 Challenge-Rad</h2>
+ <p>Drehe das Rad und erhalte eine zufällige, harmlose Kreativ-Aufgabe. Es gibt keine Einsätze, GC oder Gewinne.</p>
+ <div style="display:grid;place-items:center;margin:20px auto;max-width:360px">
+  <div style="font-size:30px;line-height:1">▼</div>
+  <div id="challengeWheel" aria-label="Buntes Aufgabenrad" style="width:min(78vw,320px);aspect-ratio:1;border-radius:50%;border:8px solid #e6c46b;background:conic-gradient(#f6c85f 0deg 45deg,#75c9e8 45deg 90deg,#9b8be8 90deg 135deg,#83c99c 135deg 180deg,#f28d9b 180deg 225deg,#f6c85f 225deg 270deg,#75c9e8 270deg 315deg,#9b8be8 315deg 360deg);display:grid;place-items:center;box-shadow:0 12px 30px #0004;transition:transform 3s cubic-bezier(.12,.75,.12,1);position:relative">
+   <div style="width:38%;aspect-ratio:1;border-radius:50%;background:#17243a;color:white;display:grid;place-items:center;font-size:30px;border:4px solid #fff8">🎨</div>
+  </div>
+ </div>
+ <p id="challengeWheelResult" class="message" role="status" style="text-align:center;min-height:54px">Bereit für eine kleine Challenge?</p>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button id="challengeWheelButton" onclick="spinChallengeWheel()">🎡 Rad drehen</button><button onclick="resetChallengeWheel()">Zurücksetzen</button></div>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="memory" class="panel game">
+ <h2>🧠 Memory</h2>
+ <p>Finde alle acht Symbolpaare. Je weniger Züge du brauchst, desto besser dein Rekord.</p>
+ <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;background:var(--card);padding:12px;border-radius:12px;margin:12px 0">
+  <span>🎯 Züge: <b id="memoryMoves">0</b></span><span>✅ Paare: <b id="memoryPairs">0 / 8</b></span><span>🏆 Rekord: <b id="memoryBest">–</b></span>
+ </div>
+ <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,440px);margin:16px auto"></div>
+ <p id="memoryStatus" class="message" role="status" style="text-align:center">Starte eine neue Partie!</p>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button onclick="startMemory()">↻ Neue Partie</button><button onclick="closeGames()">← Zurück zu den Spielen</button></div>
 </section>
 
 <section id="comingSoon" class="panel game">
@@ -1714,6 +1741,91 @@ function guessSymbol(symbol){
 }
 
 
+
+/* CHALLENGE-RAD – nur Kreativ-Aufgaben, keine Preise oder Einsätze */
+const challengePrompts=[
+ 'Zeichne ein Tier aus dem Weltall!','Erfinde einen Namen für eine neue Insel!',
+ 'Denke dir einen Roboter mit einer Spezialfähigkeit aus!','Male ein Haus unter Wasser!',
+ 'Erfinde ein neues Fantasie-Essen!','Zeichne einen freundlichen Drachen!',
+ 'Denke dir ein neues Brettspiel aus!','Male eine Stadt in 100 Jahren!'
+];
+let challengeWheelRotation=0,challengeWheelBusy=false;
+function resetChallengeWheel(){
+ challengeWheelBusy=false;
+ const wheel=document.getElementById('challengeWheel');
+ const button=document.getElementById('challengeWheelButton');
+ if(wheel){wheel.style.transition='none';wheel.style.transform='rotate(0deg)';}
+ if(button)button.disabled=false;
+ const result=document.getElementById('challengeWheelResult');
+ if(result)result.textContent='Bereit für eine kleine Challenge?';
+ challengeWheelRotation=0;
+}
+function spinChallengeWheel(){
+ if(challengeWheelBusy)return;
+ challengeWheelBusy=true;
+ const button=document.getElementById('challengeWheelButton');
+ const wheel=document.getElementById('challengeWheel');
+ const result=document.getElementById('challengeWheelResult');
+ button.disabled=true;result.textContent='Das Rad dreht sich …';
+ const choice=Math.floor(Math.random()*challengePrompts.length);
+ challengeWheelRotation+=1440+(choice*45)+Math.floor(Math.random()*30);
+ wheel.style.transition='transform 3s cubic-bezier(.12,.75,.12,1)';
+ wheel.style.transform='rotate('+challengeWheelRotation+'deg)';
+ window.setTimeout(()=>{
+  result.textContent='✨ Deine Aufgabe: '+challengePrompts[choice];
+  button.disabled=false;challengeWheelBusy=false;
+ },3050);
+}
+
+/* MEMORY – Symbolpaare */
+const memorySymbols=['🍀','🚀','🐳','🎸','🍕','🌈','🦊','⚽'];
+let memoryDeck=[],memoryOpen=[],memoryMatched=[],memoryMoves=0,memoryLock=false,memoryTimer=null;
+function startMemory(){
+ if(memoryTimer)clearTimeout(memoryTimer);memoryTimer=null;
+ memoryDeck=[...memorySymbols,...memorySymbols].sort(()=>Math.random()-.5);
+ memoryOpen=[];memoryMatched=[];memoryMoves=0;memoryLock=false;
+ document.getElementById('memoryMoves').textContent='0';
+ document.getElementById('memoryPairs').textContent='0 / 8';
+ document.getElementById('memoryBest').textContent=Number(data.memoryBest)||'–';
+ document.getElementById('memoryStatus').textContent='Finde die passenden Paare!';
+ renderMemory();
+}
+function renderMemory(){
+ const board=document.getElementById('memoryBoard');if(!board)return;
+ board.innerHTML='';
+ memoryDeck.forEach((symbol,index)=>{
+  const card=document.createElement('button');card.type='button';
+  const visible=memoryOpen.includes(index)||memoryMatched.includes(index);
+  card.textContent=visible?symbol:'?';
+  card.setAttribute('aria-label',visible?'Karte '+symbol:'Verdeckte Karte');
+  card.disabled=visible||memoryLock||memoryMatched.length===16;
+  card.style.cssText='aspect-ratio:1;border-radius:12px;border:2px solid #8794aa;background:'+(memoryMatched.includes(index)?'#c9f0d7':visible?'#fff0c7':'linear-gradient(145deg,#334b70,#18283f)')+';color:#17243a;font-size:clamp(24px,6vw,42px);font-weight:bold;cursor:pointer';
+  card.addEventListener('click',()=>flipMemory(index));board.appendChild(card);
+ });
+}
+function flipMemory(index){
+ if(memoryLock||memoryOpen.includes(index)||memoryMatched.includes(index)||memoryMatched.length===16)return;
+ memoryOpen.push(index);renderMemory();
+ if(memoryOpen.length===2){
+  memoryMoves++;document.getElementById('memoryMoves').textContent=memoryMoves;
+  const [a,b]=memoryOpen;
+  if(memoryDeck[a]===memoryDeck[b]){
+   memoryMatched.push(a,b);memoryOpen=[];
+   document.getElementById('memoryPairs').textContent=(memoryMatched.length/2)+' / 8';
+   renderMemory();
+   if(memoryMatched.length===16){
+    const old=Number(data.memoryBest)||0;
+    if(!old||memoryMoves<old){data.memoryBest=memoryMoves;save();}
+    document.getElementById('memoryBest').textContent=Number(data.memoryBest)||memoryMoves;
+    document.getElementById('memoryStatus').textContent='Alle Paare gefunden! 🎉 Du hast '+memoryMoves+' Züge gebraucht.';
+   }
+  }else{
+   memoryLock=true;
+   memoryTimer=window.setTimeout(()=>{memoryOpen=[];memoryLock=false;memoryTimer=null;renderMemory();},850);
+  }
+ }
+}
+
 /* STERNEN-LABYRINTH */
 const mazeMap=[
  '#########',
@@ -2100,7 +2212,7 @@ const arcadeGameNames={
  blackjack:'Blackjack',plinko:'Plinko',tycoon:'Insel-Tycoon',raccoon:'Raccoon World',
  highlow:'Karten',chess:'Schach',mines:'Mines',symbolmix:'Symbol-Mix',
  symbolsearch:'Symbol-Suche',arena:'Arena-Baukasten',doodle:'Kritzel-Battle',
- castlewatch:'Burgwache',labyrinth:'Sternen-Labyrinth',achievements:'Erfolge'
+ castlewatch:'Burgwache',labyrinth:'Sternen-Labyrinth',challengewheel:'Challenge-Rad',memory:'Memory',achievements:'Erfolge'
 };
 function syncGameNavigation(id){
  document.body.classList.toggle('game-view',!!id);
@@ -2133,6 +2245,8 @@ function openGame(id,fromHistory=false){
  if(id==='doodle'){initDoodle();}
  if(id==='achievements'){renderAchievements();}
  if(id==='labyrinth'){startMaze();}
+ if(id==='challengewheel'){resetChallengeWheel();}
+ if(id==='memory'){startMemory();}
  if(id==='blackjack'&&!bj.active)newRound();
  if(id==='tycoon')renderTycoon();
  if(!fromHistory&&location.hash!=='#'+id)history.pushState({game:id},'', '#'+id);
@@ -2911,7 +3025,7 @@ function filterArcadeGames(){
  const cards=[...document.querySelectorAll('#arcadeGames .card')];
  let shown=0;
  const groups={
-  brain:['blackjack','karten','schach','mines','symbol-mix','symbol-suche','labyrinth','höher','tiefer','denk'],
+  brain:['blackjack','karten','schach','mines','symbol-mix','symbol-suche','labyrinth','memory','höher','tiefer','denk'],
   creative:['kritzel','arena-baukasten','zeichnen','kreativ','baukasten'],
   build:['tycoon','raccoon','insel','aufbau','burg'],
   action:['plinko','burgwache','reaktion','schnell']
