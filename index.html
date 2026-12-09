@@ -625,6 +625,165 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
 @keyframes mainMenuReveal{from{opacity:.15;transform:scale(.97);filter:blur(5px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#arcadeIntro.show,.intro-content,.intro-globe,.intro-loading i,body.arcade-ready #earthMainMenu{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
+
+/* ===== 7-1-3 DESIGN SYSTEM: CLEAN / SERIOUS ARCADE UI ===== */
+:root{
+ --bg:#0b1018;--panel:#121b28;--panel2:#172334;
+ --gold:#a9c5e8;--gold2:#557da8;--text:#edf3fa;
+ --muted:#91a1b4;--line:#29394d;
+ --accent:#6da7e8;--accent-strong:#3e80c7;
+ --surface:#182536;--surface-hover:#20334a;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,#1b3048 0%,transparent 42%),
+  linear-gradient(180deg,#0b1018 0%,#0a0f16 100%);
+ color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ letter-spacing:.05px;
+}
+header{
+ background:rgba(13,20,30,.96);border-bottom:1px solid #26384d;
+ box-shadow:0 10px 35px #0004;backdrop-filter:blur(16px);
+}
+.logo{color:#eaf3ff;letter-spacing:2.4px;font-weight:850}
+header p{color:#93a5ba}
+main{max-width:1220px}
+h2,h3{color:#e4edf8;letter-spacing:.1px}
+h2{font-size:clamp(22px,3vw,28px);font-weight:750}
+h3{font-weight:700}
+p{line-height:1.6}
+.panel,.card,.profile-box,.login-card,.build-menu{
+ background:linear-gradient(155deg,#152131,#101925);
+ border:1px solid #2a3b50;border-radius:15px;
+ box-shadow:0 12px 32px #0003;
+}
+.panel{padding:clamp(16px,2.4vw,26px)}
+.card{padding:22px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);border-color:#52769c;box-shadow:0 16px 36px #0005}
+.card h3{font-size:19px;color:#e5effb}
+.card p{color:#a8b7c8;min-height:48px}
+.balance{background:#142235;border:1px solid #35516f;border-radius:14px}
+.balance strong{color:#d8eaff}
+input,textarea,select{
+ background:#0c1520!important;color:#edf4fc!important;
+ border:1px solid #34485f!important;border-radius:9px!important;
+ box-shadow:inset 0 1px 2px #0004;
+}
+input:focus,textarea:focus,select:focus{
+ outline:2px solid #5796d5;outline-offset:1px;border-color:#5796d5!important;
+}
+button{
+ background:linear-gradient(180deg,#397ab9,#2b639d);
+ color:#fff;border:1px solid #5689b8;border-radius:9px;
+ padding:11px 16px;font-weight:700;font-size:14px;
+ box-shadow:0 3px 9px #0003;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;
+}
+button:hover:not(:disabled){
+ background:linear-gradient(180deg,#4a8dca,#3474b1);
+ border-color:#83b5e5;transform:translateY(-1px);box-shadow:0 6px 15px #0004;
+}
+button:active:not(:disabled){transform:translateY(0)}
+button:focus-visible,[tabindex]:focus-visible{
+ outline:2px solid #8fc5fa;outline-offset:3px;
+}
+button:disabled{box-shadow:none}
+#gameNav{
+ background:rgba(10,16,24,.94);border-bottom:1px solid #293b50;
+ box-shadow:0 9px 28px #0006;
+}
+#gameNav .game-nav-home{
+ background:#20344a;color:#eaf3fc;border:1px solid #3c5875;
+}
+#gameNav .game-nav-item{
+ background:#121e2c;color:#b9c9da;border:1px solid #2c4056;
+ border-radius:9px;font-weight:650;letter-spacing:.1px;
+}
+#gameNav .game-nav-item:hover{background:#1b2d42;border-color:#668fb7}
+#gameNav .game-nav-item.active{
+ background:#25466a;border-color:#6da7e8;color:#fff;
+ box-shadow:inset 0 -2px 0 #83b9ed;
+}
+#gameNav .game-nav-item .nav-icon{font-size:18px;filter:saturate(.7)}
+.game{scroll-margin-top:100px}
+.game.active{animation:gamePageIn .2s ease both}
+.message{color:#a9ccef}
+.stats,footer{color:#91a1b4}
+.leaderboard-tabs button{
+ background:#172538;color:#c4d6e8;border:1px solid #344c66;
+}
+.leaderboard-tabs button.active{background:#315f8d;color:white;border-color:#79a9d8}
+.leaderboard-row{background:#111c29;border:1px solid #2b3c50}
+.leaderboard-rank,.leaderboard-score{color:#b8d7f5}
+.leaderboard-row.top-one{border-color:#658bb1;background:#1a2c40}
+.leaderboard-row.top-two,.leaderboard-row.top-three{border-color:#3e5268}
+.profile-open{background:#18283a;border:2px solid #527da6;color:#e2effd}
+.profile-box{border-color:#3b5875}
+.profile-preview{background:#1a2a3d;border-color:#527da6}
+.login-gate{background:radial-gradient(ellipse at top,#1b3047 0%,#0b1018 68%)}
+.login-card{border-color:#35516f}
+.login-card .logo{color:#eaf3ff}
+.login-card p{color:#9aadc2}
+#arcadeIntro{
+ background:radial-gradient(ellipse at 50% 35%,#1b3550 0%,#0b1018 68%);
+}
+.intro-kicker,.earth-kicker{color:#91b8df}
+.earth-copy h1,.intro-content h1{color:#f0f6fd}
+.earth-copy h1 span,.intro-content h1 span{color:#8fc2f0}
+.earth-primary{background:linear-gradient(180deg,#397ab9,#2b639d);color:white}
+.earth-secondary{background:#17283b;color:#d9e8f7;border:1px solid #3a526c}
+.earth-stat{background:#122031;border:1px solid #2d435b}
+.earth-stat b{color:#d6e9fc}
+.earth-stat small{color:#9aafc4}
+/* Blackjack: ruhig und hochwertig statt greller Casino-Optik */
+.blackjack-game{
+ background:linear-gradient(145deg,#111d2a,#0d1722);
+ border:1px solid #3a536d;border-radius:15px;
+ box-shadow:0 18px 42px #0005;
+}
+.bj-header h2{color:#e5effa;letter-spacing:1.8px}
+.bj-label{color:#91b6d9;letter-spacing:2px}
+.bj-wins{color:#dcecff;background:#1a2d42;border:1px solid #3b5c7c}
+.bj-table{
+ background:radial-gradient(ellipse at center,#1d4b48 0%,#153a3b 64%,#10292e 100%);
+ border:5px solid #344b5c;outline:1px solid #66849d;
+ box-shadow:inset 0 0 38px #071a1a,0 8px 24px #0007;
+}
+.bj-player-name b{color:#e5effa;letter-spacing:1px}
+.bj-player-name small{color:#b8cbd3}
+.bj-avatar{background:#172e37;border:1px solid #6b8c9a}
+.bj-cards .playing-card{
+ border:1px solid #d5deea;box-shadow:0 5px 12px #00131d99;
+}
+.bj-points{background:#102b2b;border:1px solid #6d9690;color:#e2f5ee}
+.bj-table-divider{color:#c3d6e5}
+.bj-table-divider div{background:linear-gradient(90deg,transparent,#7396a9,transparent)}
+.bj-result{color:#e0edf8;background:#17283a;border:1px solid #3e5a76}
+.bj-result.win{background:#15372f;border-color:#397b65;color:#c7f1df}
+.bj-result.lose{background:#392326;border-color:#85515a;color:#f2d2d5}
+.bj-result.tie{background:#263346;border-color:#637b96;color:#dce8f4}
+.bj-hit{background:#397ab9;color:white}
+.bj-stand{background:#25364a;color:#e5effa;border:1px solid #526c87}
+.bj-new{background:#1c5947;color:#e5fff5;border:1px solid #4e967d}
+.bj-back{background:#1b2c40;color:#d9e8f7;border:1px solid #405a75}
+.bj-footer{color:#9aabbd}
+/* Insel-Tycoon, Tools und Spielflächen an das neue Farbsystem anpassen */
+.build-menu{border-color:#344b63}
+.building-option{background:#172536;border:1px solid #34495f}
+.building-info b{color:#dcecff}
+.building-info small{color:#a2b3c5}
+#selectedPlot{color:#b9d8f4}
+.collect-button{background:#397ab9;color:white}
+.island-area{border-color:#55708a}
+@media(max-width:600px){
+ .card{padding:17px}
+ .panel{border-radius:12px}
+ #gameNav .game-nav-item{min-width:70px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 
