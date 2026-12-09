@@ -620,7 +620,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>⚔️ Arena-Baukasten</h3><p>Gestalte dein eigenes Spielfeld mit Hindernissen und Deko.</p><button onclick="openGame('arena')">Spielen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichne eigene Bilder oder probiere eine Zeichen-Challenge.</p><button onclick="openGame('doodle')">Spielen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Fange die Regenwolken ab und halte den Burghof trocken.</p><button onclick="openGame('castlewatch')">Spielen</button></article>
- <article class="card"><h3>🏆 Erfolge</h3><p>Deine Aufgaben und freigeschalteten Erfolge.</p><button onclick="openComingSoon('🏆 Erfolge')">Öffnen</button></article>
+ <article class="card"><h3>🏆 Erfolge</h3><p>Schalte Auszeichnungen durch deine Fortschritte frei.</p><button onclick="openGame('achievements')">Ansehen</button></article>
  <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
  <article class="card"><h3>📦 Kisten</h3><p>Kostenlose Überraschungsboxen ohne Kauf oder Einsatz.</p><button onclick="openComingSoon('📦 Kisten')">Öffnen</button></article>
 </section>
@@ -930,6 +930,17 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <button id="castleStart" onclick="startCastleWatch()">Starten</button>
   <button onclick="closeGames()">← Zurück zu den Spielen</button>
  </div>
+</section>
+
+<section id="achievements" class="panel game">
+ <h2>🏆 Deine Erfolge</h2>
+ <p>Hier siehst du deine freigeschalteten Auszeichnungen. Sie werden automatisch anhand deines Spielstands aktualisiert.</p>
+ <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;background:var(--card);padding:13px;border-radius:12px;margin:12px 0">
+  <span>Freigeschaltet: <b id="achievementCount">0</b> / <b id="achievementTotal">8</b></span>
+  <span>Fortschritt: <b id="achievementPercent">0%</b></span>
+ </div>
+ <div id="achievementList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0"></div>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
 <section id="comingSoon" class="panel game">
@@ -1764,6 +1775,34 @@ function undoChessMove(){
  chessGame.undo();chessSelected=null;chessTargets=[];renderChess();
 }
 
+/* ERFOLGSSYSTEM – Fortschritt aus vorhandenem Spielstand */
+const achievementDefinitions=[
+ {id:'first_win',icon:'🎉',title:'Erster Sieg',desc:'Gewinne deine erste Blackjack-Runde.',check:d=>(Number(d.wins)||0)>=1},
+ {id:'five_wins',icon:'🥇',title:'Siegesserie',desc:'Erreiche 5 Rundensiege.',check:d=>(Number(d.wins)||0)>=5},
+ {id:'level_three',icon:'📈',title:'Aufsteiger',desc:'Erreiche Tycoon-Level 3.',check:d=>(Number(d.level)||1)>=3},
+ {id:'snack_collector',icon:'🍪',title:'Snack-Sammler',desc:'Sammle 25 Raccoon-Snacks.',check:d=>(Number(d.snacks)||0)>=25},
+ {id:'symbol_memory',icon:'🧠',title:'Gutes Gedächtnis',desc:'Erreiche Runde 5 in Symbol-Mix.',check:d=>(Number(d.symbolBest)||0)>=5},
+ {id:'sharp_eyes',icon:'🔎',title:'Adlerauge',desc:'Erreiche 10 Punkte in Symbol-Suche.',check:d=>(Number(d.searchBest)||0)>=10},
+ {id:'island_builder',icon:'🏝️',title:'Insel-Architekt',desc:'Baue insgesamt 5 Tycoon-Gebäude.',check:d=>Object.values(d.buildings||{}).reduce((a,b)=>a+(Number(b)||0),0)>=5},
+ {id:'arena_artist',icon:'🧱',title:'Arena-Künstler',desc:'Gestalte mindestens 10 Felder im Arena-Baukasten.',check:d=>Array.isArray(d.arenaLayout)&&d.arenaLayout.filter(x=>x!=='🟩').length>=10}
+];
+function renderAchievements(){
+ const list=document.getElementById('achievementList');if(!list)return;
+ let unlocked=0;list.innerHTML='';
+ achievementDefinitions.forEach(a=>{
+  const done=!!a.check(data);if(done)unlocked++;
+  const card=document.createElement('div');
+  card.style.cssText='padding:14px;border-radius:12px;border:1px solid '+(done?'#c49b43':'#687386')+';background:'+(done?'linear-gradient(135deg,#3b321d,#273629)':'var(--card)')+';opacity:'+(done?'1':'.72');
+  const title=document.createElement('h3');title.textContent=(done?'🏆 ':'🔒 ')+a.icon+' '+a.title;title.style.margin='0 0 7px';
+  const desc=document.createElement('p');desc.textContent=a.desc;desc.style.margin='0';
+  const status=document.createElement('div');status.textContent=done?'Freigeschaltet':'Noch gesperrt';status.style.cssText='margin-top:10px;font-size:12px;font-weight:bold;color:'+(done?'#f2d27d':'#aab2c0');
+  card.append(title,desc,status);list.appendChild(card);
+ });
+ document.getElementById('achievementCount').textContent=unlocked;
+ document.getElementById('achievementTotal').textContent=achievementDefinitions.length;
+ document.getElementById('achievementPercent').textContent=Math.round(unlocked/achievementDefinitions.length*100)+'%';
+}
+
 function openComingSoon(title){
  closeGames();
  document.getElementById('comingSoonTitle').textContent=title;
@@ -1778,6 +1817,7 @@ function openGame(id){
  if(id==='symbolmix'){document.getElementById('symbolBest').textContent=Number(data.symbolBest)||0;}
  if(id==='arena'){renderArena();}
  if(id==='doodle'){initDoodle();}
+ if(id==='achievements'){renderAchievements();}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
