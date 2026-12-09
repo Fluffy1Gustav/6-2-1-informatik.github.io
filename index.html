@@ -181,6 +181,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .leaderboard-rank small{font-size:9px;letter-spacing:1px;color:#8292a8}
 .leaderboard-player{display:flex;align-items:center;gap:11px;min-width:0}
 .leaderboard-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#263a54;border:1px solid #405875;color:#e7eef8;font-weight:900}
+.leaderboard-avatar{overflow:hidden}
+.leaderboard-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.leaderboard-avatar.has-image{background:#172438}
 .leaderboard-name{font-weight:800;overflow-wrap:anywhere;color:#f1f5fb}
 .leaderboard-score{color:#e6c36f;font-weight:900;text-align:right;white-space:nowrap}
 .leaderboard-row.top-one{border-color:#d6ad4f;background:linear-gradient(110deg,#352b16,#172033);box-shadow:inset 3px 0 #e7c36e}
@@ -1798,8 +1801,10 @@ async function loadLeaderboard(sort=leaderboardSort){
   const safeName=rawName.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const initials=rawName.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,'')||'SP';
   const safeInitials=initials.replace(/[&<>"]/g,'');
+  const avatar=typeof player.avatar==='string'&&player.avatar.length<=700000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(player.avatar)?player.avatar:'';
+  const avatarContent=avatar?'<img src="'+avatar+'" alt="Profilbild von '+safeName+'" loading="lazy">':safeInitials;
   const topClass=place===1?' top-one':place===2?' top-two':place===3?' top-three':'';
-  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'<small>PLATZ</small></div><div class="leaderboard-player"><div class="leaderboard-avatar">'+safeInitials+'</div><div class="leaderboard-name">'+safeName+'</div></div><div class="leaderboard-score">'+score+'</div></div>';
+  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'<small>PLATZ</small></div><div class="leaderboard-player"><div class="leaderboard-avatar'+(avatar?' has-image':'')+'">'+avatarContent+'</div><div class="leaderboard-name">'+safeName+'</div></div><div class="leaderboard-score">'+score+'</div></div>';
  }).join('');
  if(status)status.textContent='TOP '+rows.length+' · AKTUELL AUS DER CLOUD';
 }
