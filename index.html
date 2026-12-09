@@ -612,7 +612,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <button onclick="openGame('raccoon')">Spielen</button>
  </article>
  <article class="card"><h3>🎡 Roulette</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎡 Roulette')">Öffnen</button></article>
- <article class="card"><h3>🂡 Karten</h3><p>Karten-Minispiele ohne Einsätze.</p><button onclick="openComingSoon('🂡 Karten')">Öffnen</button></article>
+ <article class="card"><h3>🂡 Karten</h3><p>Schätze, ob die nächste Karte höher oder niedriger ist.</p><button onclick="openGame('highlow')">Spielen</button></article>
  <article class="card"><h3>♟️ Schach</h3><p>Strategisches Brettspiel.</p><button onclick="openComingSoon('♟️ Schach')">Öffnen</button></article>
  <article class="card"><h3>💎 Mines</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('💎 Mines')">Öffnen</button></article>
  <article class="card"><h3>🎰 Slots</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎰 Slots')">Öffnen</button></article>
@@ -774,6 +774,30 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 
  <div class="message" id="raccoonMessage"></div>
  <button onclick="closeGames()">Zurück</button>
+</section>
+
+<section id="highlow" class="panel game">
+ <h2>🂡 Karten – Höher oder Tiefer</h2>
+ <p class="stats">Kostenloses Karten-Minispiel: keine Einsätze und keine GC-Verluste. Errate, ob die nächste Karte höher oder tiefer ist.</p>
+ <div style="display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin:24px 0">
+  <div style="text-align:center;min-width:120px">
+   <p class="stats">Aktuelle Karte</p>
+   <div id="hlCurrent" class="playing-card" style="width:100px;height:140px;font-size:38px;margin:auto">?</div>
+  </div>
+  <div style="font-size:28px;color:var(--gold)">➜</div>
+  <div style="text-align:center;min-width:120px">
+   <p class="stats">Nächste Karte</p>
+   <div id="hlNext" class="playing-card" style="width:100px;height:140px;font-size:38px;margin:auto">?</div>
+  </div>
+ </div>
+ <div style="text-align:center">
+  <button id="hlHigher" onclick="guessHighLow('higher')">⬆️ Höher</button>
+  <button id="hlLower" onclick="guessHighLow('lower')">⬇️ Tiefer</button>
+  <button id="hlStart" onclick="startHighLow()">Neue Runde</button>
+ </div>
+ <p class="message" id="hlMessage" role="status">Starte eine Runde!</p>
+ <p class="stats" style="text-align:center">Richtige Tipps: <b id="hlWins">0</b> · Aktuelle Serie: <b id="hlStreak">0</b> · Beste Serie: <b id="hlBest">0</b></p>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
 <section id="comingSoon" class="panel game">
@@ -1199,6 +1223,71 @@ function saveName(){
  data.name=n;
  save();
  document.getElementById('profileMessage').textContent='Spielername gespeichert!';
+}
+
+let highLowDeck=[];
+let highLowCurrent=null;
+let highLowLocked=true;
+let highLowStreak=0;
+function makeHighLowDeck(){
+ const suits=['♠','♥','♦','♣'],ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+ highLowDeck=[];
+ for(const suit of suits)for(let value=2;value<=14;value++){
+  const rank=ranks[value-2];
+  highLowDeck.push({suit,rank,value});
+ }
+ for(let i=highLowDeck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [highLowDeck[i],highLowDeck[j]]=[highLowDeck[j],highLowDeck[i]];
+ }
+}
+function highLowCard(card){
+ const el=document.getElementById('hlCurrent');
+ if(!card){el.textContent='?';el.style.color='#171717';return;}
+ el.textContent=card.rank+card.suit;
+ el.style.color=['♥','♦'].includes(card.suit)?'#c62828':'#171717';
+}
+function startHighLow(){
+ if(highLowDeck.length<2)makeHighLowDeck();
+ highLowCurrent=highLowDeck.pop();
+ document.getElementById('hlNext').textContent='?';
+ document.getElementById('hlNext').style.color='#171717';
+ highLowCard(highLowCurrent);
+ highLowLocked=false;
+ document.getElementById('hlHigher').disabled=false;
+ document.getElementById('hlLower').disabled=false;
+ document.getElementById('hlStart').disabled=true;
+ document.getElementById('hlMessage').textContent='Wird die nächste Karte höher oder tiefer?';
+ document.getElementById('hlWins').textContent=Number(data.highLowWins)||0;
+ document.getElementById('hlStreak').textContent=highLowStreak;
+ document.getElementById('hlBest').textContent=Number(data.highLowBest)||0;
+}
+function guessHighLow(direction){
+ if(highLowLocked||!highLowCurrent)return;
+ const next=highLowDeck.pop();
+ if(!next){makeHighLowDeck();return guessHighLow(direction);}
+ const nextEl=document.getElementById('hlNext');
+ nextEl.textContent=next.rank+next.suit;
+ nextEl.style.color=['♥','♦'].includes(next.suit)?'#c62828':'#171717';
+ const correct=next.value===highLowCurrent.value?false:
+  direction==='higher'?next.value>highLowCurrent.value:next.value<highLowCurrent.value;
+ if(correct){
+  highLowStreak++;
+  data.highLowWins=(Number(data.highLowWins)||0)+1;
+  data.highLowBest=Math.max(Number(data.highLowBest)||0,highLowStreak);
+  document.getElementById('hlMessage').textContent='Richtig! 🎉 Die Karte war '+(next.value>highLowCurrent.value?'höher':'tiefer')+'.';
+ }else{
+  highLowStreak=0;
+  document.getElementById('hlMessage').textContent=next.value===highLowCurrent.value?'Gleichstand – diesmal kein Punkt.':'Leider falsch – die Karte war '+(next.value>highLowCurrent.value?'höher':'tiefer')+'.';
+ }
+ highLowLocked=true;
+ document.getElementById('hlHigher').disabled=true;
+ document.getElementById('hlLower').disabled=true;
+ document.getElementById('hlStart').disabled=false;
+ document.getElementById('hlWins').textContent=Number(data.highLowWins)||0;
+ document.getElementById('hlStreak').textContent=highLowStreak;
+ document.getElementById('hlBest').textContent=Number(data.highLowBest)||0;
+ save();
 }
 
 function openComingSoon(title){
