@@ -3001,133 +3001,83 @@ function buildingUpgradeLevel(plotIndex){
  return Math.max(0,Math.min(13,Number(data.plotUpgrades[plotIndex])||0));
 }
 function buildingIncome(plotIndex){
- const id=data.plotBuildings[plotIndex];
- const b=buildings.find(item=>item.id===id);
- if(!b)return 0;
- return b.income*(1+buildingUpgradeLevel(plotIndex)*.1);
+ const id=data.plotBuildings[plotIndex],b=buildings.find(item=>item.id===id);
+ return b?b.income*(1+buildingUpgradeLevel(plotIndex)*.1):0;
 }
-function residentMultiplier(){
- return 1+(Number(data.buildings.residence)||0)*.01;
-}
+function residentMultiplier(){return 1+(Number(data.buildings.residence)||0)*.01;}
+function prestigeMultiplier(){return 1+(Number(data.prestigeStars)||0)*.01;}
+function effectiveBuildingIncome(plotIndex){return buildingIncome(plotIndex)*residentMultiplier()*prestigeMultiplier();}
 function tycoonRate(){
- let base=0;
+ let base=0;for(const plot of Object.keys(data.plotBuildings))base+=buildingIncome(plot);
+ return base*residentMultiplier()*prestigeMultiplier();
+}
+function pendingTycoon(){return Object.values(data.plotStorage||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);}
+function managerFor(id){return data.managers&&data.managers[id]?data.managers[id]:{unlocked:false,activeUntil:0};}
+function managerIsActive(id,now=Date.now()){const m=managerFor(id);return !!m.unlocked&&Number(m.activeUntil)>now;}
+function processIslandEconomy(){
+ const now=Date.now(),last=Number(data.lastProductionTick)||now;
+ const elapsed=Math.max(0,Math.min(8*60*60,(now-last)/1000));
+ if(elapsed<=0){data.lastProductionTick=now;return;}
+ const from=now-elapsed*1000;let producedTotal=0,autoCollected=0;
  for(const [plot,id] of Object.entries(data.plotBuildings)){
-  if(id==='residence')continue;
-  base+=buildingIncome(plot);
+  const rate=effectiveBuildingIncome(plot);if(rate<=0)continue;
+  const previous=Math.max(0,Number(data.plotStorage[plot])||0),produced=rate*elapsed;
+  producedTotal+=produced;
+  const manager=managerFor(id),activeUntil=Number(manager.activeUntil)||0;
+  const activeSeconds=manager.unlocked?Math.max(0,Math.min(now,activeUntil)-from)/1000:0;
+  const autoAmount=Math.min(previous+produced,previous+rate*activeSeconds);
+  data.plotStorage[plot]=Math.max(0,previous+produced-autoAmount);
+  if(autoAmount>0)autoCollected+=autoAmount;
  }
- return base*residentMultiplier();
+ data.islandCoins+=autoCollected;
+ data.islandEarnedThisRun+=producedTotal;
+ data.islandLifetimeEarned+=producedTotal;
+ data.lastProductionTick=now;
+ if(!data.lastEconomySave||now-data.lastEconomySave>5000){
+  data.lastEconomySave=now;
+  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  if(currentUser&&cloudReady)queueCloudSave();
+ }
 }
 function bakeryRate(){
- let total=0;
- for(const [plot,id] of Object.entries(data.plotBuildings)){
-  if(id==='cafe')total+=buildingIncome(plot);
- }
- return total*residentMultiplier();
+ let total=0;for(const [plot,id] of Object.entries(data.plotBuildings))if(id==='cafe')total+=buildingIncome(plot);
+ return total*residentMultiplier()*prestigeMultiplier();
 }
-function pendingTycoon(){
- if(data.islandManager)return 0;
- const seconds=Math.max(0,(Date.now()-data.lastCollect)/1000);
- const rate=tycoonRate()-(data.bakeryManager?bakeryRate():0);
- return Math.floor(seconds*Math.max(0,rate));
-}
-function managerAutoCollect(){
- if(data.islandManager){
-  const now=Date.now();
-  const seconds=Math.max(0,Math.min(60,(now-data.lastIslandManagerTick)/1000));
-  data.lastIslandManagerTick=now;
-  const gain=tycoonRate()*seconds;
-  if(gain>0)data.islandCoins+=gain;
-  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
-  if(!data.lastIslandManagerCloudSave||now-data.lastIslandManagerCloudSave>10000){
-   data.lastIslandManagerCloudSave=now;
-   if(currentUser&&cloudReady)queueCloudSave();
-  }
-  return;
- }
- if(!data.bakeryManager)return;
- const now=Date.now();
- const seconds=Math.max(0,Math.min(5,(now-data.lastManagerTick)/1000));
- data.lastManagerTick=now;
- const gain=bakeryRate()*seconds;
- data.bakeryStorage=Math.min(5400,data.bakeryStorage+gain);
- if(data.bakeryStorage>=5400){
-  data.islandCoins+=data.bakeryStorage;
-  data.bakeryStorage=0;
-  data.lastCollect=now;
- }
-}
-
 function freePlotCount(){
  return 15-Object.keys(data.plotBuildings).length;
 }
 
-function renderTycoon(){
- managerAutoCollect();
+function renderTycoon(skipEconomy=false){
+ if(!skipEconomy)processIslandEconomy();
  const income=tycoonRate();
-
  document.getElementById('tycoonMoney').textContent=fmt(data.islandCoins);
- document.getElementById('tycoonIncome').textContent=fmt(income);
  document.getElementById('tycoonIncome').textContent=fmt(income);
  document.getElementById('pendingIncome').textContent=fmt(pendingTycoon());
  document.getElementById('tycoonLevel').textContent=data.level;
  document.getElementById('tycoonLevelTop').textContent=data.level;
  document.getElementById('buildCount').textContent=freePlotCount()+' FREIE GRUNDSTÜCKE';
-
- document.getElementById('buildingList').innerHTML=
- `
-  <article class="building-option manager-option">
-   <div class="building-icon" aria-hidden="true">IM</div>
-   <div class="building-info">
-    <span class="building-category">AUTOMATISIERUNG · INSELWEIT</span>
-    <b>Insel-Manager</b>
-    <small>Sammelt automatisch das Einkommen aller Gebäude direkt auf dein Inselkonto.</small>
-    <div class="building-metrics">
-     <span><strong>${data.islandManager?'Aktiv':'Einmalig '+compactMoney(100000)}</strong> Status</span>
-     <span><strong>${data.islandManager?'Automatisch':'Manuell'}</strong> Einsammeln</span>
-    </div>
-   </div>
-   <button class="building-buy" onclick="hireIslandManager()" ${data.islandManager||data.islandCoins+pendingTycoon()<100000?'disabled':''}>${data.islandManager?'Eingestellt':'Einstellen'}</button>
-  </article>`+
- buildings.map((b,index)=>{
-  const owned=data.buildings[b.id]||0;
-  const price=b.price;
-  const previous=index===0?null:buildings[index-1];
+ document.getElementById('buildingList').innerHTML=buildings.map((b,index)=>{
+  const owned=data.buildings[b.id]||0,price=b.price,previous=index===0?null:buildings[index-1];
   const locked=!!previous&&(data.buildings[previous.id]||0)<1;
-  const affordable=data.islandCoins+pendingTycoon()>=price;
+  const plots=Object.entries(data.plotBuildings).filter(([plot,id])=>id===b.id).map(([plot])=>plot);
+  const storage=plots.reduce((sum,plot)=>sum+(Number(data.plotStorage[plot])||0),0);
   const status=locked?'Freischaltung: '+previous.name:owned?'Bereits '+owned+' gebaut':'Verfügbar';
-  return `
-   <article class="building-option ${locked?'building-locked':''}">
-    <div class="building-icon" aria-hidden="true">${b.code}</div>
-    <div class="building-info">
-     <span class="building-category">${String(index+1).padStart(2,'0')} · ${b.category}</span>
-     <b>${b.name}</b>
-     <small>${b.description}</small>
-     <div class="building-metrics">
-      <span><strong>${compactMoney(price)}</strong> Preis</span>
-      <span><strong>+${compactMoney(b.income)}</strong> / Sek.</span>
-      <span><strong>${status}</strong></span>
-     </div>
-    </div>
-    <button class="building-buy" onclick="buyBuilding('${b.id}')"
-      ${locked||freePlotCount()===0||!affordable?'disabled':''}>${locked?'Gesperrt':!affordable?'Zu teuer':'Errichten'}</button>
-   </article>
-  `;
+  const collect=storage>0?'<button class="building-buy" onclick="collectBuildingType(\''+b.id+'\')">Lager · '+compactMoney(storage)+' einsammeln</button>':'';
+  return '<article class="building-option '+(locked?'building-locked':'')+'">'+
+   '<div class="building-icon" aria-hidden="true">'+b.code+'</div>'+
+   '<div class="building-info"><span class="building-category">'+String(index+1).padStart(2,'0')+' · '+b.category+'</span><b>'+b.name+'</b><small>'+b.description+'</small>'+
+   '<div class="building-metrics"><span><strong>'+compactMoney(price)+'</strong> Preis</span><span><strong>+'+compactMoney(b.income*prestigeMultiplier())+'</strong> / Sek.</span><span><strong>'+status+'</strong></span></div>'+
+   '<div class="tycoon-storage">Gebäudelager: <strong>'+compactMoney(storage)+'</strong> · '+plots.length+' Gebäude</div></div>'+
+   '<div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><button class="building-buy" onclick="buyBuilding(\''+b.id+'\')" '+(locked||freePlotCount()===0||data.islandCoins<price?'disabled':'')+'>'+(locked?'Gesperrt':data.islandCoins<price?'Zu teuer':'Errichten')+'</button>'+collect+'</div></article>';
  }).join('');
-
- if(freePlotCount()===0){
-  document.getElementById('selectedPlot').textContent='Alle 15 Grundstücke sind bebaut.';
- }else if(selectedPlot!==null){
-  document.getElementById('selectedPlot').textContent=
-   'Grundstück '+(selectedPlot+1)+' ausgewählt. Jetzt ein freigeschaltetes Gebäude errichten.';
- }else{
-  document.getElementById('selectedPlot').textContent='Freies Grundstück – wähle auf der Insel ein Feld aus, um es zu bebauen.';
- }
-
- if(window.updateIsland3D){
-  window.updateIsland3D(data.plotBuildings,selectedPlot);
- }
+ const totalStorage=pendingTycoon(),collectButton=document.querySelector('#tycoonViewInsel .collect-button');
+ if(collectButton){collectButton.disabled=totalStorage<=0;collectButton.textContent=totalStorage>0?'Alles einsammeln · '+compactMoney(totalStorage):'Keine Lager-Einnahmen vorhanden';}
+ if(freePlotCount()===0)document.getElementById('selectedPlot').textContent='Alle 15 Grundstücke sind bebaut.';
+ else if(selectedPlot!==null)document.getElementById('selectedPlot').textContent='Grundstück '+(selectedPlot+1)+' ausgewählt. Jetzt ein freigeschaltetes Gebäude errichten.';
+ else document.getElementById('selectedPlot').textContent='Freies Grundstück – wähle auf der Insel ein Feld aus, um es zu bebauen.';
+ renderManagerTab();renderPrestigeTab();renderMoneyTab();
+ if(window.updateIsland3D)window.updateIsland3D(data.plotBuildings,selectedPlot);
 }
-
 function selectPlot(index){
  selectedPlot=index;
  const id=data.plotBuildings[index];
