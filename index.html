@@ -2908,8 +2908,14 @@ const buildings=[
 
 function compactMoney(value){
  const units=[['Qa',1e15],['T',1e12],['B',1e9],['M',1e6],['k',1e3]];
+ const dollar=String.fromCharCode(36);
  for(const [suffix,base] of units){
-  if(value>=base)return '
+  if(value>=base)return dollar+(value/base).toLocaleString('de-DE',{maximumFractionDigits:2})+suffix;
+ }
+ return dollar+Number(value).toLocaleString('de-DE',{maximumFractionDigits:2});
+}
+
+
 
 let selectedPlot=null;
 
