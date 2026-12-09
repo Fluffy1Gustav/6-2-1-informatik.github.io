@@ -611,6 +611,18 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
   <p>Hilf deinem Waschbären beim Sammeln von Snacks und verbessere seine Welt.</p>
   <button onclick="openGame('raccoon')">Spielen</button>
  </article>
+ <article class="card"><h3>🎡 Roulette</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎡 Roulette')">Öffnen</button></article>
+ <article class="card"><h3>🂡 Karten</h3><p>Karten-Minispiele ohne Einsätze.</p><button onclick="openComingSoon('🂡 Karten')">Öffnen</button></article>
+ <article class="card"><h3>♟️ Schach</h3><p>Strategisches Brettspiel.</p><button onclick="openComingSoon('♟️ Schach')">Öffnen</button></article>
+ <article class="card"><h3>💎 Mines</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('💎 Mines')">Öffnen</button></article>
+ <article class="card"><h3>🎰 Slots</h3><p>Kostenlose Demo ohne GC-Einsätze.</p><button onclick="openComingSoon('🎰 Slots')">Öffnen</button></article>
+ <article class="card"><h3>🎟️ Lose</h3><p>Kostenlose Rubbel-Demo ohne Einsätze.</p><button onclick="openComingSoon('🎟️ Lose')">Öffnen</button></article>
+ <article class="card"><h3>⚔️ Arena</h3><p>Baue deine eigene Arena.</p><button onclick="openComingSoon('⚔️ Arena')">Öffnen</button></article>
+ <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichnen und kreativ sein.</p><button onclick="openComingSoon('🎨 Kritzel-Battle')">Öffnen</button></article>
+ <article class="card"><h3>🏰 Burgwache</h3><p>Verteidige deine Burg.</p><button onclick="openComingSoon('🏰 Burgwache')">Öffnen</button></article>
+ <article class="card"><h3>🏆 Erfolge</h3><p>Deine Aufgaben und freigeschalteten Erfolge.</p><button onclick="openComingSoon('🏆 Erfolge')">Öffnen</button></article>
+ <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
+ <article class="card"><h3>📦 Kisten</h3><p>Kostenlose Überraschungsboxen ohne Kauf oder Einsatz.</p><button onclick="openComingSoon('📦 Kisten')">Öffnen</button></article>
 </section>
 
 <!-- PREMIUM BLACKJACK -->
@@ -762,6 +774,13 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 
  <div class="message" id="raccoonMessage"></div>
  <button onclick="closeGames()">Zurück</button>
+</section>
+
+<section id="comingSoon" class="panel game">
+ <h2 id="comingSoonTitle">Spiel</h2>
+ <p>Dieser Bereich ist in Entwicklung und wird nach und nach ergänzt.</p>
+ <p>Alle zukünftigen Minispiele sind kostenlos: keine GC-Einsätze und keine GC-Abzüge durch Zufallsergebnisse.</p>
+ <button onclick="closeGames()">← Zurück zu den Spielen</button>
 </section>
 
 <!-- STATISTIKEN -->
@@ -1180,6 +1199,12 @@ function saveName(){
  data.name=n;
  save();
  document.getElementById('profileMessage').textContent='Spielername gespeichert!';
+}
+
+function openComingSoon(title){
+ closeGames();
+ document.getElementById('comingSoonTitle').textContent=title;
+ document.getElementById('comingSoon').classList.add('active');
 }
 
 function openGame(id){
