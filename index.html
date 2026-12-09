@@ -648,6 +648,7 @@ input::placeholder,textarea::placeholder{color:#8390a5}
   <button type="button" class="game-nav-item" data-game-nav="plinko" onclick="openGame('plinko')"><span class="nav-icon">🔵</span>Plinko</button>
   <button type="button" class="game-nav-item" data-game-nav="tycoon" onclick="openGame('tycoon')"><span class="nav-icon">🏝️</span>Tycoon</button>
   <button type="button" class="game-nav-item" data-game-nav="raccoon" onclick="openGame('raccoon')"><span class="nav-icon">🦝</span>Raccoon</button>
+  <button type="button" class="game-nav-item" data-game-nav="roulette" onclick="openComingSoon('🎡 Roulette')"><span class="nav-icon">🎡</span>Roulette</button>
   <button type="button" class="game-nav-item" data-game-nav="highlow" onclick="openGame('highlow')"><span class="nav-icon">🂡</span>Karten</button>
   <button type="button" class="game-nav-item" data-game-nav="chess" onclick="openGame('chess')"><span class="nav-icon">♟️</span>Schach</button>
   <button type="button" class="game-nav-item" data-game-nav="mines" onclick="openGame('mines')"><span class="nav-icon">💎</span>Mines</button>
@@ -657,8 +658,8 @@ input::placeholder,textarea::placeholder{color:#8390a5}
   <button type="button" class="game-nav-item" data-game-nav="doodle" onclick="openGame('doodle')"><span class="nav-icon">🎨</span>Kritzel</button>
   <button type="button" class="game-nav-item" data-game-nav="castlewatch" onclick="openGame('castlewatch')"><span class="nav-icon">🏰</span>Burgwache</button>
   <button type="button" class="game-nav-item" data-game-nav="achievements" onclick="openGame('achievements')"><span class="nav-icon">🏆</span>Erfolge</button>
-  <button type="button" class="game-nav-item" data-game-nav="comingSoon" onclick="openComingSoon('🛍️ Shop')"><span class="nav-icon">🛍️</span>Shop</button>
-  <button type="button" class="game-nav-item" data-game-nav="comingSoon" onclick="openComingSoon('📦 Kisten')"><span class="nav-icon">📦</span>Kisten</button>
+  <button type="button" class="game-nav-item" data-game-nav="shop" onclick="openComingSoon('🛍️ Shop')"><span class="nav-icon">🛍️</span>Shop</button>
+  <button type="button" class="game-nav-item" data-game-nav="kisten" onclick="openComingSoon('📦 Kisten')"><span class="nav-icon">📦</span>Kisten</button>
  </div>
 </nav>
 
@@ -1966,8 +1967,8 @@ function openComingSoon(title){
  const el=document.getElementById('comingSoon');
  document.getElementById('comingSoonTitle').textContent=title;
  el.classList.add('active');
- syncGameNavigation('comingSoon');
- const slug=title.includes('Shop')?'shop':'kisten';
+ const slug=title.includes('Shop')?'shop':title.includes('Kisten')?'kisten':'roulette';
+ syncGameNavigation(slug);
  if(location.hash!=='#'+slug)history.pushState({game:slug},'', '#'+slug);
  window.scrollTo({top:0,behavior:'smooth'});
 }
