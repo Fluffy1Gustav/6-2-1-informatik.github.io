@@ -1601,8 +1601,6 @@ data.lastProductionTick=Number(data.lastProductionTick)||Date.now();
 data.coins=Math.max(0,Number(data.coins)||0);
 data.islandCoins=Math.max(0,Number(data.islandCoins??10000)||0);
 data.lastCollect=Number(data.lastCollect)||Date.now();
-if(data.islandManager||data.bakeryManager){const until=Date.now()+8*60*60*1000;for(const id of Object.values(data.plotBuildings)){if((data.islandManager||id==='cafe')&&!data.managers[id])data.managers[id]={unlocked:true,activeUntil:until};}data.islandManager=false;data.bakeryManager=false;}
-
 if(Object.keys(data.plotBuildings).length===0){
  let slot=0;
  for(const b of ['kiosk','cafe','hotel','casino','factory','grandhotel','casinotower','rocket','amusement','stadium','lighthouse','observatory','airport','megatower','residence']){
@@ -1610,6 +1608,14 @@ if(Object.keys(data.plotBuildings).length===0){
    data.plotBuildings[slot++]=b;
   }
  }
+}
+
+if(data.islandManager||data.bakeryManager){
+ const until=Date.now()+8*60*60*1000;
+ for(const id of Object.values(data.plotBuildings)){
+  if((data.islandManager||id==='cafe')&&!data.managers[id])data.managers[id]={unlocked:true,activeUntil:until};
+ }
+ data.islandManager=false;data.bakeryManager=false;
 }
 
 
