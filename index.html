@@ -2709,16 +2709,12 @@ document.addEventListener('DOMContentLoaded',()=>{if(location.hash)openGameFromH
 function resetData(){
  if(confirm('Möchtest du deinen lokalen Spielstand wirklich zurücksetzen?')){
   data={
-   name:'',
-   coins:10000,
-   level:1,
-   snacks:0,
-   wins:0,
-   buildings:{kiosk:0,cafe:0,hotel:0,casino:0},
-   plotBuildings:{},
-   lastCollect:Date.now()
+   name:data.name||'',coins:10000,islandCoins:10000,level:1,snacks:0,wins:0,
+   buildings:Object.fromEntries(buildings.map(b=>[b.id,0])),
+   plotBuildings:{},plotUpgrades:{},plotStorage:{},managers:{},
+   prestigeStars:0,islandEarnedThisRun:0,islandLifetimeEarned:0,islandMilestoneClaims:{},
+   lastProductionTick:Date.now(),lastCollect:Date.now()
   };
-
   selectedPlot=null;
   save();
   closeGames();
