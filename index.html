@@ -3223,7 +3223,7 @@ function renderBuildingDetails(index){
  '<div class="building-detail-stats"><div><strong>'+compactMoney(current)+'/s</strong><small>EINKOMMEN</small></div><div><strong>'+(level<99?'+'+compactMoney(next)+'/s':'MAX.')+'</strong><small>NÄCHSTE STUFE</small></div></div>'+
  '<div class="building-upgrade-row"><button onclick="upgradeBuilding('+index+',1)" '+(level>=99||data.islandCoins<nextCost?'disabled':'')+'>↑ +1</button><button onclick="upgradeBuilding('+index+',10)" '+(level>=99?'disabled':'')+'>↑ +10</button><button onclick="upgradeBuilding('+index+',\'max\')" '+(level>=99?'disabled':'')+'>↑ Max</button></div>'+
  '<div class="building-storage-head"><span>Lager</span><strong>'+compactMoney(storage)+' / '+compactMoney(storageCap)+'</strong></div><div class="building-storage-track"><i style="width:'+storagePct+'%"></i></div>'+
- '<div class="building-detail-actions"><button onclick="collectBuilding('+index+')" '+(storage<=0?'disabled':'')+'>Einsammeln</button><button onclick="unlockOrActivateManager(\''+id+'\')" '+(managerDisabled?'disabled':'')+'>▣ '+managerLabel+'</button></div>'+
+ '<div class="building-detail-actions"><button onclick="collectBuilding('+index+')" '+(storage<=0?'disabled':'')+'>Einsammeln</button><button onclick="unlockOrActivateManager(\''+id+'\',true)" '+(managerDisabled?'disabled':'')+'>▣ '+managerLabel+'</button></div>'+
  '<p class="building-manager-hint">Ein Manager sammelt für alle '+b.name+'-Gebäude.</p>'+
  '<button class="building-demolish" onclick="demolishBuilding('+index+')">Gebäude abreißen · '+compactMoney(refund)+' Rückerstattung</button>';
 }
