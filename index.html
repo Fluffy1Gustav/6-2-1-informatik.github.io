@@ -617,7 +617,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <article class="card"><h3>💎 Mines</h3><p>Finde sichere Felder und sammle Punkte – ohne Einsätze.</p><button onclick="openGame('mines')">Spielen</button></article>
  <article class="card"><h3>🧩 Symbol-Mix</h3><p>Ordne Symbole in die richtige Reihenfolge – ein kleines Denkspiel.</p><button onclick="openGame('symbolmix')">Spielen</button></article>
  <article class="card"><h3>🔎 Symbol-Suche</h3><p>Finde das gesuchte Symbol zwischen vielen anderen.</p><button onclick="openGame('symbolsearch')">Spielen</button></article>
- <article class="card"><h3>⚔️ Arena</h3><p>Baue deine eigene Arena.</p><button onclick="openComingSoon('⚔️ Arena')">Öffnen</button></article>
+ <article class="card"><h3>⚔️ Arena-Baukasten</h3><p>Gestalte dein eigenes Spielfeld mit Hindernissen und Deko.</p><button onclick="openGame('arena')">Spielen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichnen und kreativ sein.</p><button onclick="openComingSoon('🎨 Kritzel-Battle')">Öffnen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Verteidige deine Burg.</p><button onclick="openComingSoon('🏰 Burgwache')">Öffnen</button></article>
  <article class="card"><h3>🏆 Erfolge</h3><p>Deine Aufgaben und freigeschalteten Erfolge.</p><button onclick="openComingSoon('🏆 Erfolge')">Öffnen</button></article>
@@ -849,6 +849,26 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  <p id="searchStatus" class="message" role="status">Drücke auf Start und finde das Symbol!</p>
  <button id="searchStart" onclick="startSymbolSearch()">Starten</button>
  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+</section>
+
+<section id="arena" class="panel game">
+ <h2>⚔️ Arena-Baukasten</h2>
+ <p>Gestalte dein eigenes Spielfeld! Wähle ein Element aus und tippe auf ein Feld, um es zu platzieren.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0">
+  <button type="button" onclick="chooseArenaTile('🟩')">🟩 Boden</button>
+  <button type="button" onclick="chooseArenaTile('🧱')">🧱 Mauer</button>
+  <button type="button" onclick="chooseArenaTile('💧')">💧 Wasser</button>
+  <button type="button" onclick="chooseArenaTile('🌳')">🌳 Baum</button>
+  <button type="button" onclick="chooseArenaTile('⭐')">⭐ Ziel</button>
+  <button type="button" onclick="chooseArenaTile('⬜')">🧽 Löschen</button>
+ </div>
+ <p id="arenaTool" class="message" role="status" style="text-align:center">Ausgewählt: 🟩 Boden</p>
+ <div id="arenaBoard" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:490px;margin:12px auto;padding:8px;background:#172b25;border-radius:14px"></div>
+ <p id="arenaCount" style="text-align:center">Felder gestaltet: 0 / 49</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+  <button onclick="resetArena()">Alles zurücksetzen</button>
+  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+ </div>
 </section>
 
 <section id="comingSoon" class="panel game">
@@ -1395,6 +1415,37 @@ function guessSymbol(symbol){
  }
 }
 
+/* ARENA-BAUKASTEN – kreativer Spielfeld-Editor */
+const arenaDefault=()=>Array(49).fill('🟩');
+let arenaSelected='🟩';
+function chooseArenaTile(tile){
+ arenaSelected=tile;
+ const names={'🟩':'Boden','🧱':'Mauer','💧':'Wasser','🌳':'Baum','⭐':'Ziel','⬜':'Löschen'};
+ document.getElementById('arenaTool').textContent='Ausgewählt: '+tile+' '+names[tile];
+}
+function renderArena(){
+ const board=document.getElementById('arenaBoard');
+ if(!board)return;
+ if(!Array.isArray(data.arenaLayout)||data.arenaLayout.length!==49)data.arenaLayout=arenaDefault();
+ board.innerHTML='';
+ data.arenaLayout.forEach((tile,index)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=tile;
+  b.setAttribute('aria-label','Spielfeld '+(index+1)+': '+tile);
+  b.style.cssText='aspect-ratio:1;min-width:0;border:1px solid #81958a;border-radius:7px;background:'+(tile==='💧'?'#277eaa':tile==='🧱'?'#77736d':tile==='🌳'?'#245a37':tile==='⭐'?'#9b7928':'#397b4b')+';font-size:clamp(17px,4vw,27px);cursor:pointer;padding:0';
+  b.onclick=()=>placeArenaTile(index);
+  board.appendChild(b);
+ });
+ document.getElementById('arenaCount').textContent='Felder gestaltet: '+data.arenaLayout.filter(x=>x!=='🟩').length+' / 49';
+}
+function placeArenaTile(index){
+ if(!Array.isArray(data.arenaLayout)||data.arenaLayout.length!==49)data.arenaLayout=arenaDefault();
+ data.arenaLayout[index]=arenaSelected==='⬜'?'🟩':arenaSelected;
+ save();renderArena();
+}
+function resetArena(){
+ data.arenaLayout=arenaDefault();save();renderArena();
+}
+
 /* SYMBOL-SUCHE – kostenloses Suchspiel ohne Einsätze */
 const searchSymbols=['⭐','🍀','🍎','🚀','🐱','🎈','⚽','🌙','🍉','🎧','🦋','🔥','🌈','🐸','🍩','🎲'];
 let searchTarget='⭐',searchScore=0,searchActive=false;
@@ -1561,6 +1612,7 @@ function openGame(id){
  if(id==='plinko'){drawPlinkoBoard();updatePlinkoStats();}
  if(id==='mines'){document.getElementById('minesBest').textContent=Number(data.minesBest)||0;startMines();}
  if(id==='symbolmix'){document.getElementById('symbolBest').textContent=Number(data.symbolBest)||0;}
+ if(id==='arena'){renderArena();}
 
  if(id==='blackjack'&&!bj.active){
   newRound();
