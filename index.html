@@ -696,6 +696,7 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
   <button type="button" class="game-nav-item" data-game-nav="arena" onclick="openGame('arena')"><span class="nav-icon">⚔️</span>Arena</button>
   <button type="button" class="game-nav-item" data-game-nav="doodle" onclick="openGame('doodle')"><span class="nav-icon">🎨</span>Kritzel</button>
   <button type="button" class="game-nav-item" data-game-nav="castlewatch" onclick="openGame('castlewatch')"><span class="nav-icon">🏰</span>Burgwache</button>
+  <button type="button" class="game-nav-item" data-game-nav="labyrinth" onclick="openGame('labyrinth')"><span class="nav-icon">🌀</span>Labyrinth</button>
   <button type="button" class="game-nav-item" data-game-nav="achievements" onclick="openGame('achievements')"><span class="nav-icon">🏆</span>Erfolge</button>
   <button type="button" class="game-nav-item" data-game-nav="shop" onclick="openComingSoon('🛍️ Shop')"><span class="nav-icon">🛍️</span>Shop</button>
   <button type="button" class="game-nav-item" data-game-nav="kisten" onclick="openComingSoon('📦 Kisten')"><span class="nav-icon">📦</span>Kisten</button>
@@ -804,6 +805,7 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
  <article class="card"><h3>⚔️ Arena-Baukasten</h3><p>Gestalte dein eigenes Spielfeld mit Hindernissen und Deko.</p><button onclick="openGame('arena')">Spielen</button></article>
  <article class="card"><h3>🎨 Kritzel-Battle</h3><p>Zeichne eigene Bilder oder probiere eine Zeichen-Challenge.</p><button onclick="openGame('doodle')">Spielen</button></article>
  <article class="card"><h3>🏰 Burgwache</h3><p>Fange die Regenwolken ab und halte den Burghof trocken.</p><button onclick="openGame('castlewatch')">Spielen</button></article>
+ <article class="card"><h3>🌀 Sternen-Labyrinth</h3><p>Finde den Weg durch das Labyrinth, sammle alle Sterne und erreiche den Ausgang.</p><button onclick="openGame('labyrinth')">Spielen</button></article>
  <article class="card"><h3>🏆 Erfolge</h3><p>Schalte Auszeichnungen durch deine Fortschritte frei.</p><button onclick="openGame('achievements')">Ansehen</button></article>
  <article class="card"><h3>🛍️ Shop</h3><p>Später kannst du hier Extras freischalten.</p><button onclick="openComingSoon('🛍️ Shop')">Öffnen</button></article>
  <article class="card"><h3>📦 Kisten</h3><p>Kostenlose Überraschungsboxen ohne Kauf oder Einsatz.</p><button onclick="openComingSoon('📦 Kisten')">Öffnen</button></article>
@@ -1112,6 +1114,27 @@ body.arcade-ready #earthMainMenu{animation:mainMenuReveal .9s ease both}
  <p id="castleStatus" class="message" role="status" style="text-align:center">Drücke auf Start, um die Burg zu beschützen!</p>
  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
   <button id="castleStart" onclick="startCastleWatch()">Starten</button>
+  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+ </div>
+</section>
+
+<section id="labyrinth" class="panel game">
+ <h2>🌀 Sternen-Labyrinth</h2>
+ <p>Steuere deinen kleinen Roboter durch das Labyrinth. Sammle alle drei Sterne und finde danach den Ausgang.</p>
+ <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;background:var(--card);padding:12px;border-radius:12px;margin:12px 0">
+  <span>⭐ Sterne: <b id="mazeStars">0 / 3</b></span>
+  <span>👣 Schritte: <b id="mazeSteps">0</b></span>
+  <span>🏆 Bestwert: <b id="mazeBest">–</b></span>
+ </div>
+ <div id="mazeBoard" role="group" aria-label="Labyrinth-Spielbrett" style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;width:min(100%,450px);margin:16px auto;padding:8px;background:#0b1728;border:1px solid #40516b;border-radius:14px;touch-action:manipulation"></div>
+ <p id="mazeStatus" class="message" role="status" style="text-align:center">Sammle alle Sterne und erreiche den Ausgang!</p>
+ <div style="display:grid;grid-template-columns:repeat(3,58px);gap:7px;justify-content:center;margin:14px auto">
+  <span></span><button type="button" aria-label="Nach oben" onclick="moveMaze(0,-1)">⬆️</button><span></span>
+  <button type="button" aria-label="Nach links" onclick="moveMaze(-1,0)">⬅️</button><button type="button" aria-label="Nach unten" onclick="moveMaze(0,1)">⬇️</button><button type="button" aria-label="Nach rechts" onclick="moveMaze(1,0)">➡️</button>
+ </div>
+ <p class="stats" style="text-align:center">Du kannst auch die Pfeiltasten oder WASD benutzen.</p>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+  <button onclick="startMaze()">↻ Neu starten</button>
   <button onclick="closeGames()">← Zurück zu den Spielen</button>
  </div>
 </section>
@@ -1690,6 +1713,73 @@ function guessSymbol(symbol){
  }
 }
 
+
+/* STERNEN-LABYRINTH */
+const mazeMap=[
+ '#########',
+ '#...#...#',
+ '###.#.#.#',
+ '#...#...#',
+ '#.###.#.#',
+ '#.....#.#',
+ '#.###...#',
+ '#.......E',
+ '#########'
+];
+const mazeStarSpots=[[3,1],[1,3],[5,5]];
+let mazePlayer={x:1,y:1},mazeCollected=[],mazeSteps=0,mazeFinished=false;
+function startMaze(){
+ mazePlayer={x:1,y:1};mazeCollected=[];mazeSteps=0;mazeFinished=false;
+ document.getElementById('mazeBest').textContent=Number(data.labyrinthBest)||'–';
+ document.getElementById('mazeStatus').textContent='Sammle alle drei Sterne und erreiche den Ausgang!';
+ renderMaze();
+}
+function renderMaze(){
+ const board=document.getElementById('mazeBoard');if(!board)return;
+ board.innerHTML='';
+ mazeMap.forEach((line,y)=>[...line].forEach((cell,x)=>{
+  const tile=document.createElement('div');
+  tile.style.cssText='aspect-ratio:1;display:grid;place-items:center;border-radius:4px;font-size:clamp(13px,3.8vw,22px);background:'+(cell==='#'?'#24344d':'#dce8f4')+';color:#142033;min-width:0';
+  if(cell==='#'){tile.textContent='';}
+  else if(mazePlayer.x===x&&mazePlayer.y===y){tile.textContent='🤖';tile.style.background='#75d5ef';}
+  else if(cell==='E'){tile.textContent=mazeCollected.length===3?'🚪':'🔒';}
+  else if(mazeStarSpots.some(([sx,sy])=>sx===x&&sy===y&&!mazeCollected.includes(sx+','+sy))){tile.textContent='⭐';}
+  else{tile.textContent='';}
+  board.appendChild(tile);
+ }));
+ document.getElementById('mazeStars').textContent=mazeCollected.length+' / 3';
+ document.getElementById('mazeSteps').textContent=mazeSteps;
+}
+function moveMaze(dx,dy){
+ if(mazeFinished)return;
+ const nx=mazePlayer.x+dx,ny=mazePlayer.y+dy;
+ if(ny<0||ny>=mazeMap.length||nx<0||nx>=mazeMap[ny].length||mazeMap[ny][nx]==='#')return;
+ mazePlayer={x:nx,y:ny};mazeSteps++;
+ const starKey=nx+','+ny;
+ if(mazeStarSpots.some(([sx,sy])=>sx===nx&&sy===ny)&&!mazeCollected.includes(starKey)){
+  mazeCollected.push(starKey);
+  document.getElementById('mazeStatus').textContent='Stern gefunden! Noch '+(3-mazeCollected.length)+' übrig.';
+ }
+ if(mazeMap[ny][nx]==='E'){
+  if(mazeCollected.length===3){
+   mazeFinished=true;
+   const previous=Number(data.labyrinthBest)||0;
+   if(!previous||mazeSteps<previous){data.labyrinthBest=mazeSteps;save();}
+   document.getElementById('mazeStatus').textContent='Geschafft! 🎉 Du hast alle Sterne gesammelt und den Ausgang erreicht – in '+mazeSteps+' Schritten.';
+   document.getElementById('mazeBest').textContent=Number(data.labyrinthBest)||mazeSteps;
+  }else{
+   document.getElementById('mazeStatus').textContent='Der Ausgang ist noch verschlossen. Es fehlen '+(3-mazeCollected.length)+' Sterne.';
+  }
+ }
+ renderMaze();
+}
+document.addEventListener('keydown',event=>{
+ if(!document.getElementById('labyrinth')?.classList.contains('active'))return;
+ const keys={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+ const move=keys[event.key];if(!move)return;
+ event.preventDefault();moveMaze(move[0],move[1]);
+});
+
 /* BURGWACHE – freundliches Reaktionsspiel */
 let castleTimer=null,castleActive=false,castleHealth=3,castleScore=0,castleWave=1,castleTarget=-1,castleLeft=0;
 function resetCastleBoard(){
@@ -2010,7 +2100,7 @@ const arcadeGameNames={
  blackjack:'Blackjack',plinko:'Plinko',tycoon:'Insel-Tycoon',raccoon:'Raccoon World',
  highlow:'Karten',chess:'Schach',mines:'Mines',symbolmix:'Symbol-Mix',
  symbolsearch:'Symbol-Suche',arena:'Arena-Baukasten',doodle:'Kritzel-Battle',
- castlewatch:'Burgwache',achievements:'Erfolge'
+ castlewatch:'Burgwache',labyrinth:'Sternen-Labyrinth',achievements:'Erfolge'
 };
 function syncGameNavigation(id){
  document.body.classList.toggle('game-view',!!id);
@@ -2042,6 +2132,7 @@ function openGame(id,fromHistory=false){
  if(id==='arena'){renderArena();}
  if(id==='doodle'){initDoodle();}
  if(id==='achievements'){renderAchievements();}
+ if(id==='labyrinth'){startMaze();}
  if(id==='blackjack'&&!bj.active)newRound();
  if(id==='tycoon')renderTycoon();
  if(!fromHistory&&location.hash!=='#'+id)history.pushState({game:id},'', '#'+id);
@@ -2820,7 +2911,7 @@ function filterArcadeGames(){
  const cards=[...document.querySelectorAll('#arcadeGames .card')];
  let shown=0;
  const groups={
-  brain:['blackjack','karten','schach','mines','symbol-mix','symbol-suche','höher','tiefer','denk'],
+  brain:['blackjack','karten','schach','mines','symbol-mix','symbol-suche','labyrinth','höher','tiefer','denk'],
   creative:['kritzel','arena-baukasten','zeichnen','kreativ','baukasten'],
   build:['tycoon','raccoon','insel','aufbau','burg'],
   action:['plinko','burgwache','reaktion','schnell']
