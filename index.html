@@ -777,9 +777,12 @@ function validUsername(username){
 }
 function setAccountUI(){
  const loggedIn=!!currentUser;
- document.getElementById('logoutBtn').style.display=loggedIn?'inline-block':'none';
- document.getElementById('accountPassword').style.display=loggedIn?'none':'inline-block';
- document.getElementById('accountStatus').textContent=loggedIn
+ const logoutButton=document.getElementById('logoutBtn');
+ const passwordInput=document.getElementById('accountPassword');
+ const status=document.getElementById('accountStatus');
+ if(logoutButton)logoutButton.style.display=loggedIn?'inline-block':'none';
+ if(passwordInput)passwordInput.style.display=loggedIn?'none':'inline-block';
+ if(status)status.textContent=loggedIn
   ? 'Angemeldet als '+(currentUser.user_metadata?.username||data.name||'Spieler')+' · Cloud-Speicherung aktiv.'
   : 'Nicht angemeldet · Spielstand wird nur lokal gespeichert.';
 }
