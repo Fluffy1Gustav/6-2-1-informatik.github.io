@@ -931,6 +931,13 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
 #tycoonBottomNav .notification-dot{position:absolute;top:7px;left:calc(50% + 5px);width:7px;height:7px;border-radius:50%;background:#fb6b62;box-shadow:0 0 0 2px #121212}
 @media(max-width:420px){#tycoonBottomNav{margin-bottom:14px;padding:4px}#tycoonBottomNav .tycoon-tab{min-height:58px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){#tycoonBottomNav .tycoon-tab{transition:none}}
+
+/* Insel-Tycoon: echte Tab-Ansichten */
+.tycoon-tab-view{display:none;animation:tycoonTabIn .2s ease-out}.tycoon-tab-view.active{display:block}@keyframes tycoonTabIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.tycoon-section-intro{color:#a1a1aa;font-size:13px;line-height:1.5;margin:0 0 14px}.tycoon-action-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tycoon-action-row button{flex:1;min-width:130px}.tycoon-storage{color:#d4d4d8;font-size:12px;margin-top:7px}.tycoon-storage strong{color:#f4d27b}
+.tycoon-manager-card,.tycoon-milestone,.tycoon-rank-row,.tycoon-prestige-card{background:#1b1b1d;border:1px solid #39393e;border-radius:12px;padding:12px;margin:9px 0}.tycoon-manager-card,.tycoon-milestone{display:flex;align-items:center;justify-content:space-between;gap:10px}.tycoon-manager-card .meta,.tycoon-milestone .meta{min-width:0;flex:1}.tycoon-manager-card b,.tycoon-milestone b{display:block;color:#f4f4f5;font-size:14px}.tycoon-manager-card small,.tycoon-milestone small{display:block;color:#a1a1aa;font-size:12px;line-height:1.45;margin-top:4px}.tycoon-manager-card button,.tycoon-milestone button{flex:0 0 auto;min-width:94px}.tycoon-manager-card button:disabled,.tycoon-milestone button:disabled{opacity:.45;cursor:not-allowed}.tycoon-tag{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;margin-bottom:4px}.tycoon-tag.live{color:#86efac}
+.tycoon-big-number{font-size:clamp(25px,4vw,36px);font-weight:800;color:#f4d27b;display:block;margin:5px 0}.tycoon-prestige-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.tycoon-prestige-grid>div{background:#1b1b1d;border:1px solid #39393e;border-radius:10px;padding:12px}.tycoon-prestige-grid small{display:block;color:#a1a1aa;font-size:11px}.tycoon-prestige-grid strong{display:block;color:#fff;font-size:20px;margin-top:4px}.tycoon-warning{color:#fca5a5;font-size:12px;line-height:1.5;margin:10px 0}
+.tycoon-rank-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;margin:7px 0}.tycoon-rank-place{font-weight:800;color:#f4d27b}.tycoon-rank-name{min-width:0;overflow-wrap:anywhere;color:#f4f4f5;font-weight:600}.tycoon-rank-score{font-variant-numeric:tabular-nums;color:#d4d4d8;font-weight:700;font-size:12px;text-align:right}.tycoon-rank-row.self{border-color:#d6ad4f;background:#292316}#tycoonBottomNav .notification-dot{display:none}#tycoonBottomNav.has-rewards [data-tycoon-tab="geld"] .notification-dot{display:block}@media(prefers-reduced-motion:reduce){.tycoon-tab-view{animation:none}}
 </style>
 </head>
 
@@ -1263,13 +1270,16 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
   </button>
  </nav>
 
-   <div class="build-menu-heading">
-    <div><span class="build-eyebrow">INSELENTWICKLUNG</span><h3>Immobilien & Infrastruktur</h3></div>
-    <span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span>
-   </div>
-   <div id="selectedPlot">Grundstück auswählen, um ein Gebäude zu errichten.</div>
-   <div id="buildingDetails"></div>
-   <div id="buildingList"></div>
+   <section id="tycoonViewInsel" class="tycoon-tab-view active">
+    <div class="build-menu-heading"><div><span class="build-eyebrow">INSELENTWICKLUNG</span><h3>Gebäude & Sammeln</h3></div><span class="build-count" id="buildCount">15 GRUNDSTÜCKE</span></div>
+    <p class="tycoon-section-intro">Deine Gebäude produzieren laufend Geld in ihre eigenen Lager. Sammle einzelne Gebäude oder alles auf einmal ein.</p>
+    <div id="selectedPlot">Grundstück auswählen, um ein Gebäude zu errichten.</div><div id="buildingDetails"></div>
+    <div class="tycoon-action-row"><button class="collect-button" onclick="collectTycoon()">Alles einsammeln</button></div><div id="buildingList"></div>
+   </section>
+   <section id="tycoonViewManager" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">AUTOMATISIERUNG</span><h3>Manager-Zentrale</h3></div></div><p class="tycoon-section-intro">Schalte für jeden Gebäudetyp einen Manager frei. Ein aktivierter Manager sammelt 8 Stunden lang automatisch das Lager aller Gebäude dieses Typs ein.</p><div id="tycoonManagerList"></div></section>
+   <section id="tycoonViewSterne" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">PRESTIGE-SYSTEM</span><h3>Insel-Sterne</h3></div></div><div id="tycoonPrestigeView"></div></section>
+   <section id="tycoonViewGeld" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">BONUSPROGRAMM</span><h3>Meilensteine</h3></div></div><p class="tycoon-section-intro">Erreiche Insel-Ziele und hole deine Belohnungen in GC ab. GC ist die Hauptwährung der Webseite.</p><div id="tycoonMilestoneList"></div></section>
+   <section id="tycoonViewTop" class="tycoon-tab-view"><div class="build-menu-heading"><div><span class="build-eyebrow">GLOBALER VERGLEICH</span><h3>Einkommens-Rangliste</h3></div><button type="button" onclick="loadIslandIncomeLeaderboard()">Aktualisieren</button></div><p class="tycoon-section-intro">Sortiert nach aktuellem Einkommen pro Sekunde. Dein eigener Platz wird ebenfalls angezeigt.</p><div id="tycoonLeaderboardStatus" class="tycoon-tag">Rangliste wird geladen …</div><div id="tycoonLeaderboardList"></div></section>
   </div>
  </div>
 
@@ -1581,15 +1591,17 @@ data.buildings={
 
 data.plotBuildings=data.plotBuildings||{};
 data.plotUpgrades=data.plotUpgrades||{};
-data.bakeryManager=!!data.bakeryManager;
-data.islandManager=!!data.islandManager;
-data.lastIslandManagerTick=Number(data.lastIslandManagerTick)||Date.now();
-data.bakeryStorage=Math.max(0,Number(data.bakeryStorage)||0);
-data.lastManagerTick=Number(data.lastManagerTick)||Date.now();
+data.plotStorage=data.plotStorage||{};
+data.managers=data.managers||{};
+data.prestigeStars=Math.max(0,Number(data.prestigeStars)||0);
+data.islandEarnedThisRun=Math.max(0,Number(data.islandEarnedThisRun)||0);
+data.islandLifetimeEarned=Math.max(0,Number(data.islandLifetimeEarned)||0);
+data.islandMilestoneClaims=data.islandMilestoneClaims||{};
+data.lastProductionTick=Number(data.lastProductionTick)||Date.now();
 data.coins=Math.max(0,Number(data.coins)||0);
-// Insel-Tycoon nutzt ein eigenes Guthaben, vollständig getrennt von GC.
 data.islandCoins=Math.max(0,Number(data.islandCoins??10000)||0);
 data.lastCollect=Number(data.lastCollect)||Date.now();
+if(data.islandManager||data.bakeryManager){const until=Date.now()+8*60*60*1000;for(const id of Object.values(data.plotBuildings)){if((data.islandManager||id==='cafe')&&!data.managers[id])data.managers[id]={unlocked:true,activeUntil:until};}data.islandManager=false;data.bakeryManager=false;}
 
 if(Object.keys(data.plotBuildings).length===0){
  let slot=0;
