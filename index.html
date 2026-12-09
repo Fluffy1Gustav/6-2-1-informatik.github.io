@@ -436,11 +436,35 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
  .bj-header h2{font-size:23px}
  .bj-wins{font-size:12px}
 }
+
+.login-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at top,#302511 0%,#090909 65%);}
+.login-card{width:min(100%,440px);padding:30px 24px;text-align:center;background:#171717;border:1px solid var(--gold2);border-radius:20px;box-shadow:0 18px 60px #000b;}
+.login-card .logo{margin-bottom:8px;}
+.login-card p{color:var(--muted);margin:0 0 24px;}
+.login-card h2{margin-bottom:18px;}
+.login-card input{display:block;width:100%;max-width:none;margin:10px 0;}
+.login-card button{width:100%;margin:7px 0;}
+.login-card .switch-button{background:transparent;color:var(--gold);border:1px solid var(--line);}
+#gateMessage{min-height:38px;margin-top:12px;color:var(--gold);font-size:14px;line-height:1.4;}
 </style>
 </head>
 
 <body>
 
+<section id="loginGate" class="login-gate">
+ <div class="login-card">
+  <div class="logo">7-1-3 ARCADE</div>
+  <p>Deine Game Lounge</p>
+  <h2 id="gateTitle">Anmelden</h2>
+  <input id="gateUsername" maxlength="18" autocomplete="username" placeholder="Spielername">
+  <input id="gatePassword" type="password" autocomplete="current-password" placeholder="Passwort (mind. 8 Zeichen)">
+  <button id="gateSubmit" onclick="submitGate()">Anmelden</button>
+  <button class="switch-button" id="gateSwitch" onclick="toggleGateMode()">Noch kein Konto? Registrieren</button>
+  <div id="gateMessage" role="status"></div>
+ </div>
+</section>
+
+<div id="arcadeApp" style="display:none">
 <header>
  <div class="logo">7-1-3 ARCADE</div>
  <p>Deine Game Lounge · Spiele nur zum Spaß mit virtuellen Punkten</p>
@@ -456,16 +480,11 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 
 <section class="panel">
  <h2>Dein Konto</h2>
- <p class="stats">Melde dich an oder erstelle ein Konto. Dein Spielstand wird dann online gespeichert und ist auf anderen Geräten verfügbar.</p>
- <input id="username" maxlength="18" autocomplete="username" placeholder="Spielername">
- <input id="accountPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Passwort (mind. 8 Zeichen)">
- <div>
-  <button onclick="registerAccount()">Konto erstellen</button>
-  <button onclick="loginAccount()">Anmelden</button>
-  <button onclick="logoutAccount()" id="logoutBtn" style="display:none;background:#5b3028;color:white">Abmelden</button>
- </div>
+ <p class="stats" id="accountStatus">Angemeldet · Cloud-Spielstand wird synchronisiert.</p>
+ <input id="username" style="display:none" aria-hidden="true">
+ <input id="accountPassword" type="password" style="display:none" aria-hidden="true">
+ <button onclick="logoutAccount()" id="logoutBtn" style="background:#5b3028;color:white">Abmelden</button>
  <div class="message" id="profileMessage"></div>
- <div class="stats" id="accountStatus">Nicht angemeldet · Spielstand wird nur lokal gespeichert.</div>
 </section>
 
 <h2>🎮 Spiele</h2>
@@ -634,6 +653,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:13px}
 <footer>
  7-1-3 ARCADE · Virtuelle Spielpunkte ohne Echtgeld, Einzahlungen oder Auszahlungen.
 </footer>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -692,6 +712,48 @@ function accountEmail(username){
 function accountMessage(message){
  const el=document.getElementById('profileMessage');
  if(el)el.textContent=message;
+ const gate=document.getElementById('gateMessage');
+ if(gate && document.getElementById('loginGate').style.display!=='none')gate.textContent=message;
+}
+function showLoginGate(){
+ document.getElementById('arcadeApp').style.display='none';
+ document.getElementById('loginGate').style.display='flex';
+}
+function showArcade(){
+ document.getElementById('loginGate').style.display='none';
+ document.getElementById('arcadeApp').style.display='block';
+}
+let gateMode='login';
+function toggleGateMode(){
+ gateMode=gateMode==='login'?'register':'login';
+ document.getElementById('gateTitle').textContent=gateMode==='login'?'Anmelden':'Konto erstellen';
+ document.getElementById('gateSubmit').textContent=gateMode==='login'?'Anmelden':'Konto erstellen';
+ document.getElementById('gateSwitch').textContent=gateMode==='login'?'Noch kein Konto? Registrieren':'Schon ein Konto? Anmelden';
+ document.getElementById('gatePassword').autocomplete=gateMode==='login'?'current-password':'new-password';
+ document.getElementById('gateMessage').textContent='';
+}
+async function submitGate(){
+ const username=document.getElementById('gateUsername').value.trim();
+ const password=document.getElementById('gatePassword').value;
+ document.getElementById('username').value=username;
+ document.getElementById('accountPassword').value=password;
+ document.getElementById('gateSubmit').disabled=true;
+ try{
+  if(gateMode==='login')await loginAccount();
+  else await registerAccount();
+  if(currentUser && cloudReady){
+   document.getElementById('gatePassword').value='';
+   showArcade();
+  }else{
+   const msg=document.getElementById('profileMessage').textContent;
+   document.getElementById('gateMessage').textContent=msg||'Anmeldung noch nicht abgeschlossen.';
+  }
+ }catch(error){
+  document.getElementById('gateMessage').textContent='Verbindung fehlgeschlagen. Bitte versuche es erneut.';
+  console.error(error);
+ }finally{
+  document.getElementById('gateSubmit').disabled=false;
+ }
 }
 function accountStatus(message){
  const el=document.getElementById('accountStatus');
@@ -809,7 +871,9 @@ async function logoutAccount(){
  currentUser=null;
  cloudReady=false;
  setAccountUI();
- accountMessage('Du wurdest abgemeldet. Dein Online-Spielstand bleibt gespeichert.');
+ document.getElementById('gatePassword').value='';
+ document.getElementById('gateMessage').textContent='Du wurdest abgemeldet. Melde dich erneut an, um die Spiele zu öffnen.';
+ showLoginGate();
 }
 async function queueCloudSaveNow(){
  if(!currentUser||!cloudReady)return;
@@ -819,11 +883,15 @@ async function queueCloudSaveNow(){
  if(error)accountMessage('Speichern vor Abmeldung fehlgeschlagen: '+error.message);
 }
 async function initAccount(){
+ showLoginGate();
  setAccountUI();
- const {data:sessionData}=await supabaseClient.auth.getSession();
+ const {data:sessionData,error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
  if(sessionData.session){
   currentUser=sessionData.session.user;
   await loadCloudSave();
+  if(cloudReady)showArcade();
+  else showLoginGate();
  }
 }
 
@@ -844,7 +912,7 @@ function save(){
 function update(){
  document.getElementById('coins').textContent=fmt(data.coins);
  document.getElementById('welcomeName').textContent=data.name||'Spieler';
- document.getElementById('username').value=data.name||'';
+ if(document.getElementById('username'))document.getElementById('username').value=data.name||'';
 
  document.getElementById('bjWins').textContent=data.wins;
  document.getElementById('snacks').textContent=data.snacks;
@@ -1226,6 +1294,7 @@ setInterval(()=>{
 update();
 initAccount().catch(error=>{
  console.error('Konto konnte nicht initialisiert werden:',error);
+ showLoginGate();
  accountMessage('Verbindung zu Supabase fehlgeschlagen. Bitte Seite neu laden.');
 });
 </script>
