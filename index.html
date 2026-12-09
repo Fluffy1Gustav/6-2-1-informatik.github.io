@@ -3267,27 +3267,27 @@ function upgradeBuilding(index,amount=1){
  const id=data.plotBuildings[index],b=buildings.find(item=>item.id===id);
  if(!b)return;
  const level=buildingUpgradeLevel(index);
- const target=amount==='max'?100:Math.min(100,level+Math.max(1,Number(amount)||1));
+ const target=amount==='max'?99:Math.min(99,level+Math.max(1,Number(amount)||1));
  if(level>=99||target<=level)return;
  let cost=0;
  for(let nextLevel=level;nextLevel<target;nextLevel++)cost+=Math.round(Math.max(100,b.price*.35)*Math.pow(1.12,nextLevel));
  if(data.islandCoins<cost){
   if(amount==='max'){
    let affordable=level,spent=0;
-   while(affordable<100){
+   while(affordable<99){
     const nextCost=Math.round(Math.max(100,b.price*.35)*Math.pow(1.12,affordable));
     if(spent+nextCost>data.islandCoins)break;
     spent+=nextCost;affordable++;
    }
    if(affordable===level){document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für das nächste Upgrade.';return;}
-   data.islandCoins-=spent;data.plotUpgrades[index]=affordable-1;data.level+=affordable-level;
-   document.getElementById('tycoonMessage').textContent=b.name+' wurde bis Stufe '+affordable+' verbessert.';
+   data.islandCoins-=spent;data.plotUpgrades[index]=affordable;data.level+=affordable-level;
+   document.getElementById('tycoonMessage').textContent=b.name+' wurde bis Stufe '+(affordable+1)+' verbessert.';
   }else{
    document.getElementById('tycoonMessage').textContent='Nicht genügend Insel-Geld für dieses Upgrade.';return;
   }
  }else{
-  data.islandCoins-=cost;data.plotUpgrades[index]=target-1;data.level+=target-level;
-  document.getElementById('tycoonMessage').textContent=b.name+' wurde auf Stufe '+target+' verbessert.';
+  data.islandCoins-=cost;data.plotUpgrades[index]=target;data.level+=target-level;
+  document.getElementById('tycoonMessage').textContent=b.name+' wurde auf Stufe '+(target+1)+' verbessert.';
  }
  save();renderBuildingDetails(index);renderTycoon(true);
 }
