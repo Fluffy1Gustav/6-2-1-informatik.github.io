@@ -3023,6 +3023,20 @@ function renderTycoon(){
  document.getElementById('buildCount').textContent=freePlotCount()+' FREIE GRUNDSTÜCKE';
 
  document.getElementById('buildingList').innerHTML=
+ `
+  <article class="building-option manager-option">
+   <div class="building-icon" aria-hidden="true">IM</div>
+   <div class="building-info">
+    <span class="building-category">AUTOMATISIERUNG · INSELWEIT</span>
+    <b>Insel-Manager</b>
+    <small>Sammelt automatisch das Einkommen aller Gebäude direkt auf dein Inselkonto.</small>
+    <div class="building-metrics">
+     <span><strong>${data.islandManager?'Aktiv':'Einmalig '+compactMoney(100000)}</strong> Status</span>
+     <span><strong>${data.islandManager?'Automatisch':'Manuell'}</strong> Einsammeln</span>
+    </div>
+   </div>
+   <button class="building-buy" onclick="hireIslandManager()" ${data.islandManager||data.islandCoins+pendingTycoon()<100000?'disabled':''}>${data.islandManager?'Eingestellt':'Einstellen'}</button>
+  </article>`+
  buildings.map((b,index)=>{
   const owned=data.buildings[b.id]||0;
   const price=b.price;
