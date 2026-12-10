@@ -1148,6 +1148,73 @@ body.money-board-visible{padding-bottom:85px}
 .castle-upgrade{width:100%;margin-top:8px}
 @media(max-width:900px){.castle-game{grid-template-columns:1fr}.castle-side{grid-template-columns:1fr 1fr}.castle-side-card:first-child{grid-column:1/-1}}
 @media(max-width:560px){.castle-main,.castle-side-card{padding:11px;border-radius:16px}.castle-side{grid-template-columns:1fr}.castle-side-card:first-child{grid-column:auto}.castle-stats{grid-template-columns:repeat(2,1fr)}.castle-tower{grid-template-columns:36px 1fr auto}.castle-title{font-size:38px}}
+
+/* 7-1-3 PREMIUM ARCADE DESIGN SYSTEM – globales Redesign */
+:root{--bg:#08090d;--panel:#101116;--panel-raised:#151820;--panel-soft:#1a1e27;--gold:#e7c56d;--gold-deep:#a9873e;--text:#f4f5f7;--muted:#9a9da7;--line:#292c35;--accent:#d9bd70;--success:#63d59a;--danger:#ed6572;--radius:20px}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,#1a1c25 0%,#0b0c11 48%,#08090d 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+button,input,select,textarea{font:inherit}
+button{border:1px solid #343741;border-radius:12px;background:linear-gradient(180deg,#292c34,#1a1c23);color:#f4f5f7;padding:12px 17px;box-shadow:inset 0 1px #ffffff0b,0 5px 15px #0003;transition:transform .16s ease,border-color .16s ease,background .16s ease,filter .16s ease}
+button:hover:not(:disabled){background:linear-gradient(180deg,#383c46,#242731);border-color:#77705c;filter:brightness(1.08);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e8cb7c;outline-offset:3px}
+button:disabled{box-shadow:none}
+input,select,textarea{background:#090a0e!important;color:#f5f6f8!important;border:1px solid #30333d!important;border-radius:12px!important;box-shadow:inset 0 2px 8px #0005}
+input::placeholder,textarea::placeholder{color:#777b86}
+header{background:linear-gradient(180deg,#14161d,#0b0c11 90%);border-bottom:1px solid #292c35;box-shadow:0 12px 40px #0004}
+.logo{color:#f3d37e;text-shadow:0 2px 25px #e6bf5a33;letter-spacing:4px}
+header p{color:#9da1ac}
+main{max-width:1320px;padding:20px clamp(12px,2.4vw,30px)}
+.panel,.card{background:linear-gradient(145deg,#14161c,#0f1015 75%);border:1px solid #292c35;border-radius:20px;box-shadow:0 14px 40px #0003,inset 0 1px #ffffff08}
+.panel{padding:clamp(16px,2vw,25px)}
+.card{padding:20px;transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:#55515a;transform:translateY(-2px);box-shadow:0 18px 45px #0005}
+h1,h2,h3{letter-spacing:-.035em}
+h2,h3{color:#f2d27b}
+h2{font-size:clamp(22px,3vw,30px)}
+.card h3{color:#f3f4f6;font-size:21px}
+.card p{color:#aeb1ba}
+.balance{background:linear-gradient(135deg,#171a22,#111319);border:1px solid #3a3b40;border-radius:18px;box-shadow:0 12px 32px #0004}
+.balance strong{color:#f0d17b;text-shadow:0 0 24px #eac15a22}
+.games{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.game{margin-top:16px}
+.game.active{animation:arcade-enter .26s ease both}
+@keyframes arcade-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Navigation */
+#gameNav{margin:0 0 20px;padding:9px 12px;background:#111319ed;border:1px solid #30333d;border-radius:20px;box-shadow:0 12px 35px #0007;backdrop-filter:blur(18px)}
+#gameNav .game-nav-row{gap:7px;padding:1px 0 4px;scrollbar-width:thin;scrollbar-color:#555 #171920}
+#gameNav .game-nav-home{min-width:112px;flex-direction:row;gap:7px;justify-content:center;background:#20232b;border:1px solid #444853;color:#f5d783}
+#gameNav .game-nav-item{min-width:76px;min-height:65px;padding:8px 9px;border-radius:13px;border:1px solid transparent;background:transparent;color:#aeb2bd;font-size:11px;font-weight:750;letter-spacing:.005em;white-space:nowrap}
+#gameNav .game-nav-item .nav-icon{font-size:20px;filter:grayscale(.25);transition:filter .2s,transform .2s}
+#gameNav .game-nav-item:hover{background:#20232b;border-color:#424650;color:#fff;transform:translateY(-2px)}
+#gameNav .game-nav-item:hover .nav-icon{filter:none;transform:scale(1.08)}
+#gameNav .game-nav-item.active{background:linear-gradient(145deg,#f3f4f5,#cfd2d8);border-color:#fff;color:#111318;box-shadow:0 4px 18px #fff2}
+#gameNav .game-nav-item.active .nav-icon{filter:none}
+body.game-view main{max-width:1380px}
+body.game-view .game.active{margin-top:12px;min-height:65vh}
+@media(max-width:650px){#gameNav{border-radius:15px;margin-bottom:12px;padding:7px}#gameNav .game-nav-item{min-width:64px;min-height:59px;font-size:10px;padding:6px}#gameNav .game-nav-item .nav-icon{font-size:18px}main{padding:12px}}
+/* Gemeinsame Spiel-Header und Statusfelder */
+.game .panel,.game .card{background:linear-gradient(145deg,#171920,#101116);border-color:#2b2e38;border-radius:17px}
+.game .message{color:#e8c976}
+.game .stats{color:#a6a9b2}
+.game .playing-card{box-shadow:0 8px 18px #0007}
+.game .big{font-weight:900;color:#f3d27a}
+.game [class*="status"],.game [class*="stat"],.game [class*="result"]{border-radius:13px}
+.game canvas{max-width:100%;border-radius:14px}
+.game button.primary,.game .primary-button{background:linear-gradient(180deg,#fff,#d9dce2);border:1px solid #fff;color:#111318;font-weight:900}
+.game button.primary:hover,.game .primary-button:hover{background:#fff}
+.game .game-heading,.game .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.game .eyebrow,.game .section-eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:900;color:#9297a3;text-transform:uppercase}
+/* Einheitliche Spielfeld-Flächen */
+#plinko,#highlow,#chess,#mines,#symbolmix,#symbolsearch,#arena,#doodle,#castlewatch,#labyrinth,#challengewheel,#memory,#reaction,#achievements{color:#f1f2f5}
+#plinko .panel,#highlow .panel,#chess .panel,#mines .panel,#symbolmix .panel,#symbolsearch .panel,#arena .panel,#doodle .panel,#castlewatch .panel,#labyrinth .panel,#challengewheel .panel,#memory .panel,#reaction .panel,#achievements .panel{background:linear-gradient(145deg,#15171e,#0e1015);border-color:#2a2d36}
+#castlewatch .castle-game{background:linear-gradient(145deg,#11151d,#090b10);border:1px solid #30343e;border-radius:20px;box-shadow:0 16px 42px #0006}
+#castlewatch .castle-side-card{background:linear-gradient(145deg,#191c24,#101218);border:1px solid #30343e;border-radius:16px}
+#castlewatch button{border-radius:11px}
+#tycoonViewInsel .island-area{border:1px solid #39485c;box-shadow:0 15px 40px #0005}
+footer{color:#777d88}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 
@@ -1211,7 +1278,7 @@ body.money-board-visible{padding-bottom:85px}
   <button type="button" class="game-nav-item" data-game-nav="tycoon" onclick="openGame('tycoon')"><span class="nav-icon">🏝️</span>Tycoon</button>
   <button type="button" class="game-nav-item" data-game-nav="raccoon" onclick="openGame('raccoon')"><span class="nav-icon">🦝</span>Raccoon</button>
   <button type="button" class="game-nav-item" data-game-nav="challengewheel" onclick="openGame('challengewheel')"><span class="nav-icon">🎡</span>Challenge-Rad</button>
-  <button type="button" class="game-nav-item" data-game-nav="memory" onclick="openGame('memory')"><span class="nav-icon">🧠</span>Memory
+  <button type="button" class="game-nav-item" data-game-nav="memory" onclick="openGame('memory')"><span class="nav-icon">🧠</span><span>Memory</span></button>
   <button type="button" class="game-nav-item" data-game-nav="highlow" onclick="openGame('highlow')"><span class="nav-icon">🂡</span>Karten</button>
   <button type="button" class="game-nav-item" data-game-nav="chess" onclick="openGame('chess')"><span class="nav-icon">♟️</span>Schach</button>
   <button type="button" class="game-nav-item" data-game-nav="mines" onclick="openGame('mines')"><span class="nav-icon">💎</span>Mines</button>
