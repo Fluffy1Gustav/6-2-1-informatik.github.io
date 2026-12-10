@@ -1299,6 +1299,44 @@ body{background-color:#080d17}
 #tycoon .tycoon-layout{border-radius:20px}
 @media(max-width:680px){#blackjack .bj-table{border-radius:28px;padding:18px;min-height:280px}#memory #memoryBoard button{min-height:60px}#reaction #reactionPad{min-height:205px!important}}
 
+
+/* COSMIC BLACK-HOLE THEME – global */
+html,body{background:#020207!important;color:#e8e8f0}
+body{background-image:radial-gradient(ellipse at 50% 12%,rgba(49,31,86,.23),transparent 42%),radial-gradient(ellipse at 12% 78%,rgba(22,54,94,.12),transparent 38%),radial-gradient(ellipse at 88% 55%,rgba(73,34,91,.11),transparent 34%),linear-gradient(180deg,#030309 0%,#07070d 48%,#020207 100%)!important;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 0 34%,rgba(0,0,0,.18) 68%,rgba(0,0,0,.68) 100%);opacity:.9}
+main{background:transparent!important}
+.panel,.panel.game:not(.tycoon-screen){background:radial-gradient(ellipse at 50% 0%,rgba(68,48,105,.13),transparent 50%),linear-gradient(150deg,#111018 0%,#090910 70%,#06060b 100%)!important;border-color:rgba(151,133,190,.17)!important;box-shadow:0 20px 70px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.025)!important}
+header,nav,.top-nav,.navbar,.game-card,.arcade-card,.modal-content,.login-card{background-color:#0b0a11!important;border-color:rgba(151,133,190,.18)!important}
+button{color:#f2efff}
+#tycoon.tycoon-screen{background:radial-gradient(ellipse at 50% 0%,#171020 0%,#09080f 45%,#030307 100%)!important;border:1px solid #342541!important;box-shadow:0 24px 90px #000b,inset 0 1px #ffffff0a!important}
+#tycoon .tycoon-layout{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:16px}
+#tycoon .island-area{background:radial-gradient(ellipse at 50% 47%,rgba(74,49,111,.26),transparent 42%),radial-gradient(ellipse at 50% 90%,rgba(23,76,105,.16),transparent 48%),linear-gradient(160deg,#100d19,#05060c 78%)!important;border:1px solid #382b4b!important;box-shadow:inset 0 0 90px #000a,0 20px 55px #0009!important}
+#tycoon .island-area:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at center,transparent 28%,rgba(0,0,0,.28) 100%);z-index:1}
+#tycoon .tycoon-hud,#tycoon .island-title,#tycoon .island-help,#tycoon #island3D,#tycoon .island-level-line,#tycoon .tycoon-collect-main{position:relative;z-index:2}
+#tycoon .tycoon-cashbox{background:rgba(5,4,10,.88);border-color:#55406b;box-shadow:0 10px 35px #0009,0 0 25px #8b5cf622}
+#tycoon .tycoon-cashbox span{color:#8ef0d2}
+#tycoon .tycoon-stars-pill{color:#d8b8ff;border-color:#7852a0;background:#160f22}
+#tycoon .island-title{color:#f1eaff;text-shadow:0 0 22px #9b6bff55;letter-spacing:3px}
+#tycoon .island-help{color:#938aa5}
+#tycoon #island3D{background:radial-gradient(ellipse at center,rgba(94,57,139,.18),transparent 65%)}
+#tycoon .tycoon-collect-main{background:linear-gradient(110deg,#8b5cf6,#4f8dff 55%,#5de0cb)!important;color:#07060b!important;box-shadow:0 0 28px #8b5cf655,0 12px 30px #0009!important}
+#tycoon .build-menu{background:linear-gradient(160deg,#100e17,#08080e)!important;border-color:#34273f!important;box-shadow:0 18px 55px #0009!important}
+#tycoon #tycoonBottomNav{background:#08070e;border-color:#30243c}
+#tycoon .tycoon-tab[aria-selected=true]{background:linear-gradient(135deg,#38214e,#1b2840);border-color:#72509a;color:#fff;box-shadow:0 0 18px #8b5cf622}
+#tycoon .tycoon-tab[data-tycoon-tab=sterne][aria-selected=true]{color:#e5c4ff}
+#tycoon .building-option,#tycoon .tycoon-manager-card,#tycoon .tycoon-milestone,#tycoon .tycoon-prestige-card,#tycoon .tycoon-prestige-grid>div,#tycoon .building-detail-head,#tycoon .building-detail-stats>div{background:linear-gradient(145deg,#191522,#0e0d15)!important;border-color:#382b48!important;box-shadow:inset 0 1px #ffffff08}
+#tycoon .building-icon,#tycoon .building-level-icon{background:linear-gradient(145deg,#6944a0,#263e65)!important;color:#fff;box-shadow:0 0 18px #8b5cf633}
+#tycoon .building-info b,#tycoon .building-head-copy h3,#tycoon .building-detail-stats strong{color:#f4efff}
+#tycoon .building-info small,#tycoon .tycoon-section-intro,#tycoon .build-count,#tycoon .build-eyebrow{color:#a49ab5}
+#tycoon .building-option button,#tycoon .tycoon-manager-card button,#tycoon .tycoon-milestone button,#tycoon .building-upgrade-row button{background:linear-gradient(135deg,#30213f,#1a2b43)!important;border-color:#59436f!important}
+#tycoon .tycoon-rank-row{background:#14111c;border-color:#352841}
+#tycoon .tycoon-rank-row.self{background:#21162e;border-color:#8b5cf6}
+#tycoon .tycoon-rank-score{color:#8cebd7}
+#tycoon .tycoon-tag.live{background:#10241f;border-color:#286052;color:#8ef0d2}
+#tycoon .tycoon-warning{background:#29151f;border-color:#66344e}
+@media(max-width:850px){#tycoon .tycoon-layout{grid-template-columns:1fr}#tycoon .island-area{min-height:600px}#tycoon #island3D{min-height:380px;height:430px}}
+@media(max-width:600px){#tycoon .island-area{min-height:550px;padding:12px}#tycoon #island3D{min-height:350px;height:360px}#tycoon .tycoon-cashbox{min-width:145px;padding:10px 12px}#tycoon .tycoon-cashbox strong{font-size:23px}}
+
 </style>
 </head>
 
@@ -3803,8 +3841,23 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const container=document.getElementById('island3D');
 if(!container) throw new Error('Insel-Container fehlt');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9fc8df);
-scene.fog=new THREE.Fog(0x9fc8df,24,48);
+
+/* Distant black hole, accretion rings and star field */
+const cosmicBackdrop=new THREE.Group();scene.add(cosmicBackdrop);
+const blackHole=new THREE.Mesh(new THREE.SphereGeometry(3.2,48,32),new THREE.MeshBasicMaterial({color:0x010106}));
+blackHole.position.set(0,5.2,-19);cosmicBackdrop.add(blackHole);
+const diskMat=new THREE.MeshBasicMaterial({color:0x7546bb,transparent:true,opacity:.42,side:THREE.DoubleSide});
+const disk=new THREE.Mesh(new THREE.TorusGeometry(4.5,.42,16,128),diskMat);
+disk.position.set(0,5.2,-18.5);disk.rotation.x=.22;disk.rotation.y=-.18;cosmicBackdrop.add(disk);
+const diskInner=new THREE.Mesh(new THREE.TorusGeometry(3.75,.12,12,128),new THREE.MeshBasicMaterial({color:0x49bfe9,transparent:true,opacity:.65}));
+diskInner.position.copy(disk.position);diskInner.rotation.copy(disk.rotation);cosmicBackdrop.add(diskInner);
+const starPositions=[];
+for(let i=0;i<950;i++){const radius=24+Math.random()*45,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);starPositions.push(Math.sin(phi)*Math.cos(theta)*radius,Math.cos(phi)*radius*.72-1,Math.sin(phi)*Math.sin(theta)*radius-8);}
+const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc9c3ff,size:.11,transparent:true,opacity:.8,sizeAttenuation:true}));scene.add(stars);
+
+scene.background=new THREE.Color(0x03020a);
+scene.fog=new THREE.Fog(0x03020a,34,78);
 const camera=new THREE.PerspectiveCamera(36,1,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -3812,37 +3865,37 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
+renderer.toneMappingExposure=1.05;
 container.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe8f7ff,0x405b50,2.25));
-const sun=new THREE.DirectionalLight(0xffe6bd,3.7);
+scene.add(new THREE.HemisphereLight(0x9b8acb,0x090b18,1.25));
+const sun=new THREE.DirectionalLight(0xc5b7ff,2.8);
 sun.position.set(-10,18,11);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-15;sun.shadow.camera.right=15;
 sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;
 sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x8bcaff,1.05);fill.position.set(9,8,-10);scene.add(fill);
-const glow=new THREE.PointLight(0x65d9ee,1.4,22);glow.position.set(0,5,0);scene.add(glow);
+const fill=new THREE.DirectionalLight(0x4c9fff,1.25);fill.position.set(9,8,-10);scene.add(fill);
+const glow=new THREE.PointLight(0x9b5cff,2.2,28);glow.position.set(0,5,0);scene.add(glow);
 
 const standard=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const physical=(color,roughness=.25,metalness=.2)=>new THREE.MeshPhysicalMaterial({color,roughness,metalness,clearcoat:.9,clearcoatRoughness:.18});
 const world=new THREE.Group();scene.add(world);
-const ocean=new THREE.Mesh(new THREE.CylinderGeometry(10.7,11,.72,128),physical(0x167b9b,.2,.22));
+const ocean=new THREE.Mesh(new THREE.CylinderGeometry(10.7,11,.72,128),physical(0x080d20,.18,.48));
 ocean.position.y=-1.24;ocean.receiveShadow=true;world.add(ocean);
-const oceanGlow=new THREE.Mesh(new THREE.TorusGeometry(10.15,.12,12,160),new THREE.MeshBasicMaterial({color:0x70e2ed,transparent:true,opacity:.65}));
+const oceanGlow=new THREE.Mesh(new THREE.TorusGeometry(10.15,.12,12,160),new THREE.MeshBasicMaterial({color:0x9b5cff,transparent:true,opacity:.9}));
 oceanGlow.rotation.x=Math.PI/2;oceanGlow.position.y=-.83;world.add(oceanGlow);
 for(let i=0;i<3;i++){
- const wave=new THREE.Mesh(new THREE.TorusGeometry(8.7+i*.62,.018,6,140),new THREE.MeshBasicMaterial({color:0x9ae9f1,transparent:true,opacity:.22-i*.045}));
+ const wave=new THREE.Mesh(new THREE.TorusGeometry(8.7+i*.62,.018,6,140),new THREE.MeshBasicMaterial({color:0x5bcfff,transparent:true,opacity:.3-i*.055}));
  wave.rotation.x=Math.PI/2;wave.position.y=-.82+i*.008;world.add(wave);
 }
-const base=new THREE.Mesh(new THREE.CylinderGeometry(6.45,7.05,1.55,64,3),standard(0x80634c));
+const base=new THREE.Mesh(new THREE.CylinderGeometry(6.45,7.05,1.55,64,3),standard(0x171421,.62,.34));
 base.position.y=-.25;base.castShadow=true;base.receiveShadow=true;world.add(base);
-const sand=new THREE.Mesh(new THREE.CylinderGeometry(6.36,6.48,.3,64),standard(0xe2c993));
+const sand=new THREE.Mesh(new THREE.CylinderGeometry(6.36,6.48,.3,64),standard(0x252033,.72,.22));
 sand.position.y=.53;sand.receiveShadow=true;world.add(sand);
-const grass=new THREE.Mesh(new THREE.CylinderGeometry(6.13,6.22,.34,64),standard(0x579565));
+const grass=new THREE.Mesh(new THREE.CylinderGeometry(6.13,6.22,.34,64),standard(0x142d31,.82,.16));
 grass.position.y=.79;grass.receiveShadow=true;world.add(grass);
-const innerGrass=new THREE.Mesh(new THREE.CylinderGeometry(5.96,6.02,.08,64),standard(0x72a66b));
+const innerGrass=new THREE.Mesh(new THREE.CylinderGeometry(5.96,6.02,.08,64),standard(0x1d4142,.72,.2));
 innerGrass.position.y=.98;world.add(innerGrass);
 
 const land=new THREE.Group();world.add(land);
@@ -3853,12 +3906,12 @@ function addRock(x,y,z,scale,color=0x71877e){
 for(let i=0;i<54;i++){const a=i/54*Math.PI*2,r=6.1+Math.random()*.55;addRock(Math.cos(a)*r,.48+Math.random()*.25,.0+Math.sin(a)*r,.12+Math.random()*.2,i%4?0x71877e:0x9ba99a);}
 function addTree(x,z,scale=1,palm=false){
  const g=new THREE.Group();g.position.set(x,1,z);g.scale.setScalar(scale);land.add(g);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.075,.14,1.05,9),standard(0x79513a));trunk.position.y=.48;trunk.castShadow=true;g.add(trunk);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.075,.14,1.05,9),standard(0x3c2b43,.55,.3));trunk.position.y=.48;trunk.castShadow=true;g.add(trunk);
  if(palm){
   const crown=new THREE.Group();crown.position.y=1.02;g.add(crown);
-  for(let n=0;n<9;n++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.16,1.55,7),standard(n%2?0x287a54:0x429765));leaf.position.set(0,-.35,0);leaf.rotation.z=Math.PI/2.15;leaf.rotation.y=n*Math.PI*2/9;leaf.castShadow=true;crown.add(leaf);}
+  for(let n=0;n<9;n++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.16,1.55,7),standard(n%2?0x285b78:0x397ca0,.48,.3));leaf.position.set(0,-.35,0);leaf.rotation.z=Math.PI/2.15;leaf.rotation.y=n*Math.PI*2/9;leaf.castShadow=true;crown.add(leaf);}
  }else{
-  for(let n=0;n<3;n++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.48-n*.06,1),standard(n===1?0x43865a:0x34744c));crown.position.set((n-1)*.18,1.08+n*.22,(n%2)*.1);crown.castShadow=true;g.add(crown);}
+  for(let n=0;n<3;n++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.48-n*.06,1),standard(n===1?0x346b70:0x28505e,.55,.22));crown.position.set((n-1)*.18,1.08+n*.22,(n%2)*.1);crown.castShadow=true;g.add(crown);}
  }
 }
 [[-5,-3.1],[-5,3.1],[5,-3.1],[5,3.1],[-3.1,5],[3.1,-5]].forEach((p,i)=>addTree(p[0],p[1],.8+(i%3)*.13,i%2===0));
@@ -3869,21 +3922,21 @@ function addLamp(x,z){
 }
 [[-4.3,0],[-2.2,0],[0,0],[2.2,0],[4.3,0]].forEach(p=>addLamp(p[0],p[1]));
 // Central promenade and plaza
-const roadMat=standard(0xd7c9a7);
+const roadMat=standard(0x3b3550,.55,.3);
 const road=new THREE.Mesh(new THREE.BoxGeometry(10.4,.07,.38),roadMat);road.position.set(0,1.015,0);road.receiveShadow=true;land.add(road);
-const plaza=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.08,48),standard(0xb9c7bd));plaza.position.set(0,1.04,0);plaza.receiveShadow=true;land.add(plaza);
-const fountain=new THREE.Mesh(new THREE.CylinderGeometry(.38,.48,.34,32),physical(0x8cb9c0,.18,.25));fountain.position.set(0,1.24,0);land.add(fountain);
-const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.65,12),new THREE.MeshBasicMaterial({color:0x9ceeff}));fountainJet.position.set(0,1.68,0);land.add(fountainJet);
+const plaza=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.08,48),standard(0x44375e,.4,.4));plaza.position.set(0,1.04,0);plaza.receiveShadow=true;land.add(plaza);
+const fountain=new THREE.Mesh(new THREE.CylinderGeometry(.38,.48,.34,32),physical(0x394b75,.14,.5));fountain.position.set(0,1.24,0);land.add(fountain);
+const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.65,12),new THREE.MeshBasicMaterial({color:0x8eeeff}));fountainJet.position.set(0,1.68,0);land.add(fountainJet);
 
 const plots=[],plotGroup=new THREE.Group();world.add(plotGroup);
-const tileMat=standard(0x91bd84,.95),selectedMat=standard(0xd7b66c,.7);
+const tileMat=standard(0x263e48,.72,.28),selectedMat=standard(0xa77bff,.35,.55);
 for(let i=0;i<15;i++){
  const x=(i%5-2)*2.05,z=(Math.floor(i/5)-1)*2.05;
  const tile=new THREE.Mesh(new THREE.BoxGeometry(1.78,.13,1.78),tileMat.clone());
  tile.position.set(x,1.02,z);tile.userData.plot=i;tile.castShadow=true;tile.receiveShadow=true;plotGroup.add(tile);plots.push(tile);
- const border=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.8,.14,1.8)),new THREE.LineBasicMaterial({color:0xe9f2d9,transparent:true,opacity:.7}));
+ const border=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.8,.14,1.8)),new THREE.LineBasicMaterial({color:0x8d72c9,transparent:true,opacity:.82}));
  border.position.copy(tile.position);plotGroup.add(border);
- const marker=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,1.5),new THREE.MeshBasicMaterial({color:0x52785b,transparent:true,opacity:.35}));marker.position.set(x,1.095,z);plotGroup.add(marker);
+ const marker=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,1.5),new THREE.MeshBasicMaterial({color:0x5bd9e8,transparent:true,opacity:.42}));marker.position.set(x,1.095,z);plotGroup.add(marker);
 }
 function box(g,w,h,d,color,x,y,z,opts={}){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),opts.material||standard(color,opts.roughness??.66,opts.metalness??0));
@@ -3990,7 +4043,7 @@ renderer.domElement.addEventListener('wheel',event=>{event.preventDefault();dist
 function resize(){const width=container.clientWidth,height=container.clientHeight;if(!width||!height)return;camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height);}
 const observer=new ResizeObserver(resize);observer.observe(container);
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();oceanGlow.rotation.z=t*.018;ocean.position.y=-1.24+Math.sin(t*.55)*.025;glow.intensity=1.2+Math.sin(t*.8)*.2;updateCamera();renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();disk.rotation.z=Math.sin(t*.12)*.035;diskInner.rotation.z=-Math.sin(t*.12)*.025;stars.rotation.y=t*.0015;oceanGlow.rotation.z=t*.018;ocean.position.y=-1.24+Math.sin(t*.55)*.025;glow.intensity=1.2+Math.sin(t*.8)*.2;updateCamera();renderer.render(scene,camera);}
 resize();animate();
 window.updateIsland3D(window.getPlotBuildings?.()||{},window.getSelectedPlot?.()??null);
 </script>
