@@ -1252,6 +1252,53 @@ body{background-color:#080d17}
 @media(max-width:700px){.panel.game:not(.tycoon-screen){padding:17px 13px;border-radius:16px}.panel.game h2{font-size:26px}.panel.game button{padding:10px 13px}.panel.game .castle-game{gap:12px}}
 @media(prefers-reduced-motion:reduce){.panel.game button{transition:none}}
 
+
+/* INDIVIDUELLE SPIELWELTEN – jedes Spiel erhält eine eigene visuelle Identität */
+#blackjack{background:radial-gradient(ellipse at 50% 5%,rgba(27,139,104,.2),transparent 48%),linear-gradient(145deg,#10251f,#0a1717 75%)}
+#blackjack:before{background:linear-gradient(90deg,transparent,#d8b66d,#62c6a2,transparent)}
+#blackjack .bj-table{background:radial-gradient(ellipse at center,#176047 0%,#104632 55%,#0b2a25 100%);border:9px solid #6b5131;border-radius:48% / 18%;padding:clamp(22px,4vw,48px);min-height:360px}
+#blackjack .bj-cards .playing-card{box-shadow:0 12px 25px #001b14aa}
+#plinko{background:radial-gradient(ellipse at 50% 0%,rgba(28,114,208,.25),transparent 52%),linear-gradient(145deg,#111e35,#0b1425)}
+#plinko:before{background:linear-gradient(90deg,transparent,#65baff,#a68aff,transparent)}
+#plinko .plinko-wrap{background:linear-gradient(145deg,rgba(17,42,73,.8),rgba(8,19,36,.94));border:1px solid rgba(100,174,255,.22);border-radius:20px;padding:clamp(10px,2vw,22px);box-shadow:inset 0 0 45px #2672bd12,0 18px 40px #0004}
+#highlow{background:radial-gradient(ellipse at 50% 0%,rgba(32,113,174,.22),transparent 48%),linear-gradient(145deg,#152337,#0a1422)}
+#highlow .playing-card{width:clamp(105px,17vw,145px)!important;height:clamp(150px,24vw,205px)!important;font-size:clamp(42px,6vw,58px)!important;border-radius:16px!important;box-shadow:0 16px 35px #0006!important}
+#chess{background:radial-gradient(ellipse at 50% 0%,rgba(157,119,76,.17),transparent 48%),linear-gradient(145deg,#211e1a,#111720)}
+#chess #chessBoard{box-shadow:0 18px 45px #0008;border:7px solid #76583b!important}
+#mines{background:radial-gradient(ellipse at 50% 0%,rgba(35,169,153,.18),transparent 48%),linear-gradient(145deg,#102b2b,#0b1722)}
+#mines #minesBoard{max-width:470px!important;padding:13px;background:linear-gradient(145deg,#143c3c,#10252e);border:1px solid rgba(91,210,187,.2);border-radius:19px;box-shadow:0 18px 40px #0005}
+#mines #minesBoard button{background:linear-gradient(145deg,#245a5b,#173c47);border:1px solid #4b9993;border-radius:11px;font-size:clamp(17px,3vw,25px)}
+#symbolmix{background:radial-gradient(ellipse at 50% 0%,rgba(139,103,230,.2),transparent 48%),linear-gradient(145deg,#211b3c,#111528)}
+#symbolmix #symbolSequence{background:linear-gradient(135deg,#302753,#1b203c)!important;border:1px solid #7565b4;box-shadow:inset 0 0 30px #a18bff18;border-radius:17px!important;padding:22px!important}
+#symbolmix #symbolChoices button{min-height:72px;font-size:28px;background:linear-gradient(145deg,#342b5c,#202747);border-color:#65579b}
+#symbolsearch{background:radial-gradient(ellipse at 50% 0%,rgba(30,151,206,.2),transparent 48%),linear-gradient(145deg,#10283a,#0b1727)}
+#symbolsearch #searchTarget{background:linear-gradient(135deg,#174766,#142c48);border:1px solid #367ea8;border-radius:15px;padding:12px}
+#symbolsearch #searchGrid button{min-height:65px;font-size:25px;background:linear-gradient(145deg,#1b4561,#142b43);border-color:#356987}
+#arena{background:radial-gradient(ellipse at 50% 0%,rgba(66,160,103,.18),transparent 48%),linear-gradient(145deg,#14291f,#0b1718)}
+#arena #arenaBoard{background:linear-gradient(145deg,#102a24,#0c201e)!important;border:1px solid #3c765e;box-shadow:0 18px 40px #0006}
+#arena #arenaBoard button{border-radius:7px;min-width:0;aspect-ratio:1;padding:0;font-size:clamp(15px,3vw,25px)}
+#doodle{background:radial-gradient(ellipse at 50% 0%,rgba(185,114,222,.18),transparent 48%),linear-gradient(145deg,#2b1d35,#111626)}
+#doodle canvas{background:#f4f2ec;border:7px solid #49345d;border-radius:16px;box-shadow:0 18px 42px #0007}
+#castlewatch{background:radial-gradient(ellipse at 50% 0%,rgba(199,148,72,.17),transparent 48%),linear-gradient(145deg,#29251e,#111722)}
+#castlewatch:before{background:linear-gradient(90deg,transparent,#d7ad62,#8fb2d4,transparent)}
+#castlewatch .castle-stage{background:#101a25}
+#labyrinth{background:radial-gradient(ellipse at 50% 0%,rgba(91,112,223,.2),transparent 48%),linear-gradient(145deg,#151b3a,#0a1325)}
+#labyrinth #mazeBoard{background:linear-gradient(145deg,#101d3c,#10172e)!important;border:1px solid #4c5c9e!important;box-shadow:0 18px 42px #0006}
+#labyrinth #mazeBoard button{border-radius:5px;padding:0;min-width:0}
+#challengewheel{background:radial-gradient(ellipse at 50% 0%,rgba(207,133,61,.19),transparent 48%),linear-gradient(145deg,#30251d,#111722)}
+#challengewheel #challengeWheel{box-shadow:0 0 0 8px #2c3548,0 0 0 10px #b58b51,0 18px 45px #0008!important}
+#memory{background:radial-gradient(ellipse at 50% 0%,rgba(47,166,178,.18),transparent 48%),linear-gradient(145deg,#102c37,#0b1726)}
+#memory #memoryBoard{padding:14px;background:linear-gradient(145deg,#123746,#102432);border:1px solid #34717e;border-radius:18px;box-shadow:0 18px 40px #0005}
+#memory #memoryBoard button{min-height:74px;font-size:clamp(20px,4vw,30px);background:linear-gradient(145deg,#1c5362,#173648);border-color:#3b8290}
+#reaction{background:radial-gradient(ellipse at 50% 0%,rgba(206,133,50,.18),transparent 48%),linear-gradient(145deg,#302319,#111722)}
+#reaction #reactionPad{border:1px solid rgba(255,195,112,.25)!important;box-shadow:inset 0 0 50px #0003,0 18px 42px #0007!important;min-height:260px!important}
+#raccoon{background:radial-gradient(ellipse at 50% 0%,rgba(185,139,91,.2),transparent 48%),linear-gradient(145deg,#2a211b,#111821)}
+#raccoon #raccoonFace{width:min(190px,45vw);height:min(190px,45vw);margin:22px auto;display:grid;place-items:center;background:radial-gradient(circle,#6a4b35,#2d2930 70%);border:1px solid #9a7954;border-radius:50%;font-size:clamp(75px,13vw,110px);box-shadow:0 18px 42px #0007}
+#achievements{background:radial-gradient(ellipse at 50% 0%,rgba(188,151,66,.18),transparent 48%),linear-gradient(145deg,#292619,#111722)}
+#achievements #achievementList>*,#achievements [style*="background:var(--card)"]{background:linear-gradient(145deg,#302c20,#191e25)!important;border:1px solid rgba(206,174,91,.24);border-radius:14px}
+#tycoon .tycoon-layout{border-radius:20px}
+@media(max-width:680px){#blackjack .bj-table{border-radius:28px;padding:18px;min-height:280px}#memory #memoryBoard button{min-height:60px}#reaction #reactionPad{min-height:205px!important}}
+
 </style>
 </head>
 
