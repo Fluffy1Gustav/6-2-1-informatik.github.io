@@ -1030,6 +1030,79 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
 #tycoon .building-demolish{width:100%;margin:0;padding:9px;background:#351b1b!important;color:#fca5a5!important;border:1px solid #653333!important;font-size:10px}
 @media(max-width:900px){#tycoon .tycoon-layout{grid-template-columns:minmax(0,1fr)}#tycoon .build-menu{max-height:none;overflow:visible}#tycoon .island-area{min-height:620px}#tycoon #island3D{height:480px}}
 @media(max-width:520px){#tycoon .island-area{min-height:530px;padding:10px}#tycoon .tycoon-cashbox{min-width:150px;padding:10px 12px}#tycoon .tycoon-cashbox strong{font-size:23px}#tycoon .tycoon-event-pill,#tycoon .tycoon-stars-pill{font-size:10px;padding:7px 9px}#tycoon #island3D{height:390px;min-height:390px}}
+
+/* GLOBAL MONEY LEADERBOARD */
+#leaderboardPanel.global-money-board{position:relative;max-width:1120px;margin:28px auto 70px;padding:clamp(16px,3vw,30px)!important;background:#101114!important;border:1px solid #292a30!important;border-radius:22px;color:#f4f4f5;min-height:640px;padding-bottom:110px!important}
+.money-board-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+.money-board-eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#85858e}
+.money-board-header h2{margin:5px 0;color:#f8fafc;font-size:clamp(25px,4vw,36px);letter-spacing:-.8px}
+.money-board-header p{margin:0;color:#96969f;font-size:13px}
+.money-board-refresh{width:42px;height:42px;padding:0;border-radius:13px;background:#202126;color:#e4e4e7;border:1px solid #3a3b42;font-size:22px}
+.money-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;min-height:310px;margin:8px 0 25px}
+.money-podium-card{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.money-podium-avatar{position:relative;margin-bottom:10px}
+.money-avatar{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#272a31;border:2px solid #4b4e57;color:#f4f4f5;font-weight:900;font-size:15px}
+.money-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.money-podium-avatar .money-avatar{width:72px;height:72px;border-width:3px;box-shadow:0 8px 24px #0008}
+.money-podium-avatar>span{position:absolute;right:-4px;bottom:-3px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#25262b;color:#fff;border:2px solid #111;font-size:11px;font-weight:900}
+.money-podium-name{max-width:100%;overflow-wrap:anywhere;color:#f4f4f5;font-size:14px;font-weight:850}
+.money-podium-level{margin:4px 0 10px;color:#a1a1aa;font-size:11px}
+.money-podium-block{width:100%;min-height:128px;padding:16px 8px 13px;border-radius:15px 15px 8px 8px;display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:0 12px 30px #0004}
+.money-podium-block strong{color:#211b0d;font-size:clamp(16px,2.4vw,24px);font-weight:950;overflow-wrap:anywhere}
+.money-podium-block small{color:#292315;font-size:8px;letter-spacing:1px;font-weight:950}
+.money-podium-card.gold .money-podium-block{min-height:170px;background:linear-gradient(155deg,#fde68a,#eab308 70%,#b7791f)}
+.money-podium-card.silver .money-podium-block{background:linear-gradient(155deg,#e2e8f0,#94a3b8 72%,#64748b)}
+.money-podium-card.bronze .money-podium-block{background:linear-gradient(155deg,#fdba74,#c07845 72%,#854d2c)}
+.money-podium-card.gold .money-avatar{border-color:#facc15}
+.money-podium-card.silver .money-avatar{border-color:#aab7c8}
+.money-podium-card.bronze .money-avatar{border-color:#b77955}
+.money-podium-empty{min-height:120px}
+.money-search{display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;margin:0 0 24px;background:#18181b;border:1px solid #303036;border-radius:13px;color:#a1a1aa}
+.money-search>span{font-size:25px;line-height:1}
+.money-search input{width:100%;min-width:0;padding:15px 0;background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;color:#f4f4f5!important;font-size:14px}
+.money-search input::placeholder{color:#777780}
+.money-list-heading{display:flex;justify-content:space-between;align-items:center;margin:0 3px 10px;color:#898991;font-size:9px;letter-spacing:1.6px;font-weight:900}
+.money-leaderboard-list{display:grid;gap:8px}
+.money-player-row{display:grid;grid-template-columns:38px 44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;background:#191a1e;border:1px solid #2d2e34;border-radius:13px;transition:background .16s,border-color .16s}
+.money-player-row:hover{background:#202126;border-color:#494a52}
+.money-player-rank{text-align:center;color:#a1a1aa;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.money-avatar.row-avatar{width:42px;height:42px;flex-basis:42px}
+.money-player-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+.money-player-info>strong{color:#f4f4f5;font-size:13px;overflow-wrap:anywhere}
+.money-player-level{display:flex;align-items:center;gap:9px;color:#a1a1aa;font-size:10px}
+.money-player-level i{display:block;width:min(150px,40%);height:3px;background:#3a3b40;border-radius:99px;overflow:hidden}
+.money-player-level i b{display:block;height:100%;background:#e5e7eb;border-radius:99px}
+.money-player-balance{color:#f4f4f5;font-size:14px;font-weight:900;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.money-board-loading{grid-column:1/-1;padding:22px;text-align:center;color:#96969f;background:#18191d;border:1px dashed #37383f;border-radius:13px;font-size:12px}
+.money-board-status{margin:14px 0 0;text-align:center;color:#777780;font-size:10px}
+.money-own-fixed{position:fixed;z-index:80;left:50%;bottom:14px;transform:translateX(-50%);width:min(920px,calc(100vw - 28px));display:grid;grid-template-columns:45px 44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:rgba(35,36,42,.96);backdrop-filter:blur(18px);border:1px solid #777982;border-radius:16px;box-shadow:0 12px 40px #0009}
+.money-own-fixed[hidden]{display:none}
+.money-own-rank{color:#facc15;font-size:17px;font-weight:950;text-align:center}
+.money-avatar.own-avatar{width:42px;height:42px;flex-basis:42px;border-color:#9ca3af}
+.money-own-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.money-own-info strong{color:#fff;font-size:12px;overflow-wrap:anywhere}
+.money-own-info strong span{color:#a1a1aa;font-weight:600}
+.money-own-info small{color:#a1a1aa;font-size:10px}
+.money-own-balance{color:#fff;font-size:15px;font-weight:950;white-space:nowrap}
+body.money-board-visible{padding-bottom:85px}
+@media(max-width:600px){
+ #leaderboardPanel.global-money-board{padding:14px!important;padding-bottom:110px!important}
+ .money-podium{gap:7px;min-height:255px}
+ .money-podium-avatar .money-avatar{width:57px;height:57px}
+ .money-podium-card.gold .money-podium-block{min-height:145px}
+ .money-podium-block{min-height:110px;padding:12px 4px}
+ .money-podium-block strong{font-size:14px}
+ .money-podium-block small{font-size:7px;letter-spacing:.5px}
+ .money-podium-name{font-size:11px}
+ .money-podium-level{font-size:9px}
+ .money-player-row{grid-template-columns:28px 36px minmax(0,1fr) auto;gap:8px;padding:10px 8px}
+ .money-avatar.row-avatar{width:34px;height:34px;flex-basis:34px}
+ .money-player-balance{font-size:11px}
+ .money-own-fixed{grid-template-columns:32px 36px minmax(0,1fr) auto;gap:8px;padding:10px}
+ .money-avatar.own-avatar{width:34px;height:34px;flex-basis:34px}
+ .money-own-info strong{font-size:10px}
+ .money-own-balance{font-size:12px}
+}
 </style>
 </head>
 
@@ -1150,19 +1223,17 @@ body.game-view #tycoon.active #tycoonBottomNav{display:grid;grid-template-column
 </section>
 
 
-<section class="panel" id="leaderboardPanel">
- <h2>🏆 Globale Rangliste</h2>
- <p class="stats">Die besten 10 Spieler der 7-1-3 ARCADE.</p>
- <div class="leaderboard-tabs">
-  <button type="button" id="rankCoins" class="active" onclick="loadLeaderboard('coins')">💰 GC</button>
-  <button type="button" id="rankWins" onclick="loadLeaderboard('wins')">🏆 Siege</button>
-  <button type="button" id="rankLevel" onclick="loadLeaderboard('level')">🏝️ Level</button>
- </div>
- <div id="leaderboardList" class="leaderboard-list" aria-live="polite">
-  <p class="stats">Rangliste wird geladen …</p>
- </div>
- <p class="stats" id="leaderboardStatus"></p>
- <button type="button" class="switch-button" onclick="loadLeaderboard()">↻ Aktualisieren</button>
+<section class="panel global-money-board" id="leaderboardPanel">
+ <header class="money-board-header">
+  <div><span class="money-board-eyebrow">7-1-3 ARCADE · GLOBAL</span><h2>Money-Rangliste</h2><p>Die größten Plattform-Guthaben über alle Spiele hinweg.</p></div>
+  <button type="button" class="money-board-refresh" onclick="loadLeaderboard()" aria-label="Rangliste aktualisieren">↻</button>
+ </header>
+ <div id="leaderboardPodium" class="money-podium" aria-label="Top drei Spieler"><div class="money-board-loading">Rangliste wird geladen …</div></div>
+ <label class="money-search"><span aria-hidden="true">⌕</span><input id="leaderboardSearch" type="search" placeholder="Spieler suchen" autocomplete="off" oninput="filterMoneyLeaderboard()"></label>
+ <div class="money-list-heading"><span>RANGLISTE</span><span id="leaderboardCount">—</span></div>
+ <div id="leaderboardList" class="money-leaderboard-list" aria-live="polite"><div class="money-board-loading">Spielerdaten werden geladen …</div></div>
+ <p id="leaderboardStatus" class="money-board-status"></p>
+ <div id="leaderboardOwn" class="money-own-fixed" hidden></div>
 </section>
 
 <h2>🎮 Spiele</h2>
@@ -1961,48 +2032,95 @@ async function initAccount(){
 }
 
 
-let leaderboardSort='coins';
-async function loadLeaderboard(sort=leaderboardSort){
- if(sort)leaderboardSort=sort;
+let moneyLeaderboardRows=[];
+let moneyLeaderboardObserver=null;
+function escapeBoardText(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function boardAvatar(player,sizeClass=''){
+ const name=String(player.username||'Spieler');
+ const avatar=typeof player.avatar==='string'&&player.avatar.length<=700000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(player.avatar)?player.avatar:'';
+ const initials=name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,'')||'SP';
+ return '<div class="money-avatar '+sizeClass+(avatar?' has-image':'')+'">'+(avatar?'<img src="'+avatar+'" alt="" loading="lazy">':escapeBoardText(initials))+'</div>';
+}
+function boardMoney(value){
+ return '$'+Math.floor(Number(value)||0).toLocaleString('de-DE');
+}
+function boardLevel(value){
+ return Math.max(1,Math.floor(Number(value)||1));
+}
+function renderMoneyPodium(rows){
+ const podium=document.getElementById('leaderboardPodium');
+ if(!podium)return;
+ if(!rows.length){podium.innerHTML='<div class="money-board-loading">Noch keine Spieler in der Rangliste.</div>';return;}
+ const top=rows.slice(0,3);
+ const second=top[1],first=top[0],third=top[2];
+ const card=(player,place,klass)=>player?'<article class="money-podium-card '+klass+'">'+
+  '<div class="money-podium-avatar">'+boardAvatar(player,'')+'<span>'+place+'</span></div>'+
+  '<div class="money-podium-name">'+escapeBoardText(player.username||'Spieler')+'</div><div class="money-podium-level">Level '+boardLevel(player.level)+'</div>'+
+  '<div class="money-podium-block"><strong>'+boardMoney(player.money)+'</strong><small>GESAMT-GUTHABEN</small></div></article>':'<div class="money-podium-empty"></div>';
+ podium.innerHTML=card(second,2,'silver')+card(first,1,'gold')+card(third,3,'bronze');
+}
+function renderMoneyRows(){
+ const list=document.getElementById('leaderboardList'),count=document.getElementById('leaderboardCount');
+ if(!list)return;
+ const query=(document.getElementById('leaderboardSearch')?.value||'').trim().toLocaleLowerCase('de-DE');
+ const rows=moneyLeaderboardRows.filter(p=>Number(p.rank)>3&&String(p.username||'Spieler').toLocaleLowerCase('de-DE').includes(query));
+ if(count)count.textContent=rows.length+' SPIELER';
+ if(!rows.length){
+  list.innerHTML='<div class="money-board-loading">'+(query?'Kein Spieler mit diesem Namen gefunden.':'Ab Platz 4 sind noch keine weiteren Spieler gelistet.')+'</div>';
+  return;
+ }
+ list.innerHTML=rows.map(player=>{
+  const rank=Number(player.rank)||0,level=boardLevel(player.level),progress=Math.min(100,level);
+  return '<article class="money-player-row"><div class="money-player-rank">'+rank+'</div>'+boardAvatar(player,'row-avatar')+
+   '<div class="money-player-info"><strong>'+escapeBoardText(player.username||'Spieler')+'</strong><div class="money-player-level"><span>Level '+level+'</span><i><b style="width:'+progress+'%"></b></i></div></div>'+
+   '<div class="money-player-balance">'+boardMoney(player.money)+'</div></article>';
+ }).join('');
+}
+function renderMoneyOwn(rows){
+ const own=document.getElementById('leaderboardOwn');
+ if(!own)return;
+ const player=rows.find(p=>p.is_self===true||p.is_self==='true');
+ if(!player){own.hidden=true;return;}
+ own.hidden=false;
+ own.innerHTML='<div class="money-own-rank">#'+Number(player.rank)+'</div>'+boardAvatar(player,'own-avatar')+
+  '<div class="money-own-info"><strong>Rang · '+escapeBoardText(player.username||'Spieler')+' <span>(du)</span></strong><small>Level '+boardLevel(player.level)+'</small></div>'+
+  '<div class="money-own-balance">'+boardMoney(player.money)+'</div>';
+}
+function filterMoneyLeaderboard(){renderMoneyRows();}
+function observeMoneyBoard(){
+ const panel=document.getElementById('leaderboardPanel');
+ if(!panel||!('IntersectionObserver' in window))return;
+ if(moneyLeaderboardObserver)moneyLeaderboardObserver.disconnect();
+ moneyLeaderboardObserver=new IntersectionObserver(entries=>{
+  document.body.classList.toggle('money-board-visible',!!entries[0]?.isIntersecting);
+ },{threshold:.12});
+ moneyLeaderboardObserver.observe(panel);
+}
+async function loadLeaderboard(){
+ const podium=document.getElementById('leaderboardPodium');
  const list=document.getElementById('leaderboardList');
  const status=document.getElementById('leaderboardStatus');
  if(!list||!currentUser)return;
- ['coins','wins','level'].forEach(key=>{
-  const button=document.getElementById('rank'+key.charAt(0).toUpperCase()+key.slice(1));
-  if(button)button.classList.toggle('active',key===leaderboardSort);
- });
- list.innerHTML='<div class="leaderboard-empty">Rangliste wird geladen …</div>';
+ if(podium)podium.innerHTML='<div class="money-board-loading">Top-Spieler werden geladen …</div>';
+ list.innerHTML='<div class="money-board-loading">Rangliste wird geladen …</div>';
  if(status)status.textContent='';
- const {data:rows,error}=await supabaseClient.rpc('get_arcade_leaderboard',{p_sort:leaderboardSort});
+ const {data:rows,error}=await supabaseClient.rpc('get_platform_money_leaderboard');
  if(error){
-  list.innerHTML='<div class="leaderboard-empty">Die Rangliste ist gerade nicht erreichbar.</div>';
-  if(status)status.textContent='Bitte versuche es später erneut.';
-  console.error('Rangliste:',error);
+  if(podium)podium.innerHTML='<div class="money-board-loading">Die Rangliste ist gerade nicht erreichbar.</div>';
+  list.innerHTML='<div class="money-board-loading">Bitte versuche es später erneut.</div>';
+  if(status)status.textContent='Verbindung zur globalen Rangliste fehlgeschlagen.';
+  console.error('Money-Rangliste:',error);
   return;
  }
- if(!rows||!rows.length){
-  list.innerHTML='<div class="leaderboard-empty">Noch keine Einträge vorhanden. Spiele eine Runde und sichere dir den ersten Platz!</div>';
-  if(status)status.textContent='';
-  return;
- }
- const metric=leaderboardSort==='wins'?'wins':leaderboardSort==='level'?'level':'coins';
- const suffix=metric==='coins'?' GC':metric==='wins'?' Siege':' Level';
- list.innerHTML=rows.map((player,index)=>{
-  const place=Number(player.rank)||index+1;
-  const medal=place===1?'🥇':place===2?'🥈':place===3?'🥉':String(place).padStart(2,'0');
-  const score=fmt(player[metric])+suffix;
-  const rawName=String(player.username||'Spieler');
-  const safeName=rawName.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const initials=rawName.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,'')||'SP';
-  const safeInitials=initials.replace(/[&<>"]/g,'');
-  const avatar=typeof player.avatar==='string'&&player.avatar.length<=700000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(player.avatar)?player.avatar:'';
-  const avatarContent=avatar?'<img src="'+avatar+'" alt="Profilbild von '+safeName+'" loading="lazy">':safeInitials;
-  const topClass=place===1?' top-one':place===2?' top-two':place===3?' top-three':'';
-  return '<div class="leaderboard-row'+topClass+'"><div class="leaderboard-rank">'+medal+'<small>PLATZ</small></div><div class="leaderboard-player"><div class="leaderboard-avatar'+(avatar?' has-image':'')+'">'+avatarContent+'</div><div class="leaderboard-name">'+safeName+'</div></div><div class="leaderboard-score">'+score+'</div></div>';
- }).join('');
- if(status)status.textContent='TOP '+rows.length+' · AKTUELL AUS DER CLOUD';
+ moneyLeaderboardRows=Array.isArray(rows)?rows:[];
+ renderMoneyPodium(moneyLeaderboardRows);
+ renderMoneyRows();
+ renderMoneyOwn(moneyLeaderboardRows);
+ observeMoneyBoard();
+ if(status)status.textContent='Live aus der Arcade-Cloud · Sortiert nach Plattform-Guthaben';
 }
-
 function fmt(n){
  return Math.floor(Number(n)||0).toLocaleString('de-DE');
 }
