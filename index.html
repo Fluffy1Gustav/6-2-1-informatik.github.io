@@ -1103,6 +1103,51 @@ body.money-board-visible{padding-bottom:85px}
  .money-own-info strong{font-size:10px}
  .money-own-balance{font-size:12px}
 }
+
+/* BURGWACHE – Tower-Defense-Oberfläche */
+.castle-game{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,.95fr);gap:18px;align-items:start;color:#f5f5f7}
+.castle-main,.castle-side-card{background:#09090c;border:1px solid #25252b;border-radius:22px;padding:16px;box-shadow:0 16px 40px #0005}
+.castle-stage{position:relative;overflow:hidden;border-radius:16px;background:#11131a;border:1px solid #30313a}
+#castleCanvas{display:block;width:100%;height:auto;aspect-ratio:760/460;touch-action:manipulation;cursor:crosshair}
+.castle-eyebrow{font-size:11px;font-weight:900;letter-spacing:2.5px;color:#777984;text-transform:uppercase}
+.castle-title{font-size:clamp(34px,5vw,54px);line-height:1;margin:10px 0 12px;font-weight:950;letter-spacing:-2px;color:#fff}
+.castle-desc{color:#a5a5ad;line-height:1.55;font-size:14px;margin:0 0 16px}
+.castle-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.castle-stat{background:#111116;border:1px solid #28282f;border-radius:12px;padding:10px}
+.castle-stat small{display:block;color:#777984;font-size:9px;font-weight:900;letter-spacing:1.3px;text-transform:uppercase}
+.castle-stat b{display:block;color:#fff;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+.castle-side{display:grid;gap:12px}
+.castle-side-card h3{margin:0 0 12px;font-size:11px;letter-spacing:2px;color:#85858e;font-weight:900}
+.castle-wallet{display:flex;align-items:center;justify-content:space-between;background:#111116;border:1px solid #292930;border-radius:12px;padding:12px;margin-bottom:10px}
+.castle-wallet b{font-size:20px}
+.castle-control-row{display:flex;gap:8px;flex-wrap:wrap}
+.castle-control-row button,.castle-tower,.castle-skin,.castle-action{border:1px solid #303038;background:#17171d;color:#f4f4f6;border-radius:12px;padding:11px 12px;font-weight:800;cursor:pointer;transition:.18s}
+.castle-control-row button:hover,.castle-tower:hover,.castle-skin:hover{background:#25252d;border-color:#666}
+.castle-action{width:100%;background:#f5f5f5;color:#111;border:0;border-radius:15px;padding:15px;font-size:15px;margin-top:10px}
+.castle-action:disabled{opacity:.35;cursor:not-allowed}
+.castle-towers{display:grid;gap:8px}
+.castle-tower{display:grid;grid-template-columns:40px 1fr auto;align-items:center;text-align:left;gap:10px;padding:10px}
+.castle-tower.selected{border-color:#f5f5f5;background:#292930;box-shadow:inset 0 0 0 1px #fff3}
+.castle-tower-icon{width:38px;height:38px;display:grid;place-items:center;background:#25252d;border-radius:10px;font-size:20px}
+.castle-tower strong,.castle-skin strong{display:block;font-size:13px}
+.castle-tower small,.castle-skin small{display:block;color:#92929b;font-size:10px;margin-top:3px}
+.castle-price{background:#f3f3f4;color:#111;border-radius:20px;padding:7px 9px;font-size:11px;font-weight:950;white-space:nowrap}
+.castle-special-note{font-size:11px;color:#85858e;line-height:1.5;margin:9px 0 0}
+.castle-skins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.castle-skin{padding:7px;text-align:left}
+.castle-skin-art{height:65px;border-radius:8px;margin-bottom:7px;background:linear-gradient(135deg,#171923,#34343d);position:relative;overflow:hidden}
+.castle-skin-art:before{content:"";position:absolute;left:8%;right:8%;bottom:8px;height:22px;border:5px solid #666875;border-radius:8px 8px 2px 2px}
+.castle-skin-art:after{content:"";position:absolute;left:48%;top:9px;width:9px;height:48px;background:#aeb5c3;box-shadow:18px 5px 0 #737b89}
+.castle-skin.active{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.castle-skin.active strong:after{content:" · AKTIV";color:#bfc7d6;font-size:9px}
+.castle-skin[data-skin="meadow"] .castle-skin-art{background:linear-gradient(135deg,#1d432f,#789b55)}
+.castle-skin[data-skin="desert"] .castle-skin-art{background:linear-gradient(135deg,#68472e,#c89a60)}
+.castle-skin[data-skin="ice"] .castle-skin-art{background:linear-gradient(135deg,#26394b,#b5d7e8)}
+.castle-status{font-size:12px;color:#aaaab2;min-height:18px;margin:10px 0 0}
+.castle-selected-info{font-size:12px;color:#b8b8c0;line-height:1.5;margin-top:10px}
+.castle-upgrade{width:100%;margin-top:8px}
+@media(max-width:900px){.castle-game{grid-template-columns:1fr}.castle-side{grid-template-columns:1fr 1fr}.castle-side-card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.castle-main,.castle-side-card{padding:11px;border-radius:16px}.castle-side{grid-template-columns:1fr}.castle-side-card:first-child{grid-column:auto}.castle-stats{grid-template-columns:repeat(2,1fr)}.castle-tower{grid-template-columns:36px 1fr auto}.castle-title{font-size:38px}}
 </style>
 </head>
 
@@ -1567,35 +1612,65 @@ body.money-board-visible{padding-bottom:85px}
 </section>
 
 <section id="castlewatch" class="panel game">
- <h2>🏰 Burgwache</h2>
- <p>Ein Sturm zieht auf! Tippe die Regenwolken an, bevor sie den Burghof erreichen. Verfehlte Wolken kosten einen Schutzpunkt.</p>
- <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:12px;margin:12px 0">
-  <span>🏰 Schutz: <b id="castleHealth">3</b></span>
-  <span>☁️ Gefangen: <b id="castleScore">0</b></span>
-  <span>🌧️ Welle: <b id="castleWave">1</b></span>
- </div>
- <div id="castleBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:430px;margin:14px auto;padding:10px;background:linear-gradient(#8dc8e8,#c5e5f1);border-radius:14px">
-  <button type="button" data-castle-cell="0" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="1" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="2" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="3" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="4" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="5" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="6" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="7" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="8" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="9" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="10" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="11" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="12" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="13" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="14" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
-  <button type="button" data-castle-cell="15" style="aspect-ratio:1;border:1px solid #6b8da0;border-radius:10px;background:#dff1f7;font-size:clamp(22px,6vw,34px);cursor:pointer">🌿</button>
- </div>
- <p id="castleStatus" class="message" role="status" style="text-align:center">Drücke auf Start, um die Burg zu beschützen!</p>
- <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-  <button id="castleStart" onclick="startCastleWatch()">Starten</button>
-  <button onclick="closeGames()">← Zurück zu den Spielen</button>
+ <div class="castle-game">
+  <div class="castle-main">
+   <div class="castle-stage"><canvas id="castleCanvas" width="760" height="460" aria-label="Tower-Defense-Spielfeld mit Monsterweg und Burg"></canvas></div>
+   <div style="padding:18px 2px 4px">
+    <div class="castle-eyebrow">Tower Defense · 7-1-3 Arcade</div>
+    <h2 class="castle-title">Burgwache</h2>
+    <p class="castle-desc">Baue Verteidigungstürme entlang des Weges und halte 30 Monsterwellen von deiner Burg fern. Platziere Türme auf freien Flächen und verbessere sie, um stärkere Gegner aufzuhalten.</p>
+    <div class="castle-stats">
+     <div class="castle-stat"><small>Burgleben</small><b id="castleHealth">20</b></div>
+     <div class="castle-stat"><small>Welle</small><b id="castleWave">0 / 30</b></div>
+     <div class="castle-stat"><small>Besiegt</small><b id="castleScore">0</b></div>
+     <div class="castle-stat"><small>Kristalle</small><b id="castleGold">180</b></div>
+    </div>
+    <div class="castle-eyebrow" style="margin-top:17px">Deine Verteidigung</div>
+    <p class="castle-desc" style="margin-top:6px">Wähle rechts einen Turm und klicke auf eine freie Stelle neben dem Weg. Klicke einen platzierten Turm an, um ihn auszuwählen.</p>
+   </div>
+  </div>
+  <aside class="castle-side">
+   <div class="castle-side-card">
+    <h3>RUNDE & VERTEIDIGUNG</h3>
+    <div class="castle-wallet"><div><div class="castle-eyebrow">VERFÜGBARE KRISTALLE</div><b id="castleWallet">180</b></div><span style="font-size:23px">◆</span></div>
+    <div class="castle-control-row">
+     <button type="button" onclick="castleStartWave()">▶ Welle starten</button>
+     <button type="button" onclick="castlePause()">Ⅱ Pause</button>
+     <button type="button" onclick="castleSpeed()">2× Tempo</button>
+    </div>
+    <button class="castle-action" id="castleMainAction" type="button" onclick="castleStartWave()">Verteidigung vorbereiten</button>
+    <p class="castle-status" id="castleStatus" role="status">Platziere deine ersten Türme und starte die erste Welle.</p>
+   </div>
+   <div class="castle-side-card">
+    <h3>VERTEIDIGUNGSTÜRME</h3>
+    <div class="castle-towers">
+     <button class="castle-tower selected" data-castle-tower="arrow" onclick="castleChooseTower('arrow')"><span class="castle-tower-icon">♜</span><span><strong>Wachturm</strong><small>Ausgewogen · mittlere Reichweite</small></span><span class="castle-price">80 ◆</span></button>
+     <button class="castle-tower" data-castle-tower="cannon" onclick="castleChooseTower('cannon')"><span class="castle-tower-icon">◉</span><span><strong>Kanone</strong><small>Flächenschaden · langsam</small></span><span class="castle-price">160 ◆</span></button>
+     <button class="castle-tower" data-castle-tower="frost" onclick="castleChooseTower('frost')"><span class="castle-tower-icon">❄</span><span><strong>Frostturm</strong><small>Verlangsamt Gegner</small></span><span class="castle-price">130 ◆</span></button>
+     <button class="castle-tower" data-castle-tower="rapid" onclick="castleChooseTower('rapid')"><span class="castle-tower-icon">✦</span><span><strong>Blitzturm</strong><small>Schnelle Angriffe</small></span><span class="castle-price">240 ◆</span></button>
+    </div>
+    <div id="castleSelectedInfo" class="castle-selected-info">Wachturm ausgewählt. Klicke auf eine freie Fläche im Spielfeld.</div>
+    <button class="castle-control-row castle-upgrade" style="width:100%;justify-content:center" onclick="castleUpgradeSelected()">↑ Ausgewählten Turm verbessern</button>
+   </div>
+   <div class="castle-side-card">
+    <h3>SPEZIALTÜRME</h3>
+    <div class="castle-towers">
+     <button class="castle-tower" onclick="castleChooseTower('lightning')"><span class="castle-tower-icon">ϟ</span><span><strong>Blitzkanone</strong><small>Trifft mehrere Gegner</small></span><span class="castle-price">520 ◆</span></button>
+     <button class="castle-tower" onclick="castleChooseTower('laser')"><span class="castle-tower-icon">⌁</span><span><strong>Laserturm</strong><small>Hohe Reichweite</small></span><span class="castle-price">850 ◆</span></button>
+    </div>
+    <p class="castle-special-note">Kristalle erhältst du durch besiegte Monster und abgeschlossene Wellen. Es werden keine GC oder Einsätze verwendet.</p>
+   </div>
+   <div class="castle-side-card">
+    <h3>SPIELFELD-SKINS</h3>
+    <div class="castle-skins">
+     <button class="castle-skin active" data-skin="midnight" onclick="castleSetSkin('midnight')"><div class="castle-skin-art"></div><strong>Mitternacht</strong><small>Standard</small></button>
+     <button class="castle-skin" data-skin="meadow" onclick="castleSetSkin('meadow')"><div class="castle-skin-art"></div><strong>Sommerwiese</strong><small>Freischaltbar</small></button>
+     <button class="castle-skin" data-skin="desert" onclick="castleSetSkin('desert')"><div class="castle-skin-art"></div><strong>Wüstenpfad</strong><small>Freischaltbar</small></button>
+     <button class="castle-skin" data-skin="ice" onclick="castleSetSkin('ice')"><div class="castle-skin-art"></div><strong>Eisreich</strong><small>Freischaltbar</small></button>
+    </div>
+   </div>
+   <div style="display:flex;justify-content:flex-end"><button type="button" onclick="closeGames()">← Zurück zu den Spielen</button></div>
+  </aside>
  </div>
 </section>
 
@@ -2544,64 +2619,51 @@ document.addEventListener('keydown',event=>{
  event.preventDefault();moveMaze(move[0],move[1]);
 });
 
-/* BURGWACHE – freundliches Reaktionsspiel */
-let castleTimer=null,castleActive=false,castleHealth=3,castleScore=0,castleWave=1,castleTarget=-1,castleLeft=0;
-function resetCastleBoard(){
- document.querySelectorAll('[data-castle-cell]').forEach(b=>{
-  b.textContent='🌿';b.disabled=!castleActive;b.style.background='#dff1f7';
- });
+/* BURGWACHE – spielbares Tower-Defense */
+const castleCanvas=document.getElementById('castleCanvas');
+const castleCtx=castleCanvas.getContext('2d');
+const castlePath=[[-25,115],[175,115],[175,350],[355,350],[355,75],[535,75],[535,300],[785,300]];
+const castleTypes={
+ arrow:{name:'Wachturm',cost:80,range:112,damage:18,rate:.72,color:'#d9e0ed'},
+ cannon:{name:'Kanone',cost:160,range:132,damage:55,rate:1.65,color:'#d49b6a'},
+ frost:{name:'Frostturm',cost:130,range:105,damage:8,rate:.8,color:'#79d9ee'},
+ rapid:{name:'Blitzturm',cost:240,range:125,damage:12,rate:.22,color:'#e6dc79'},
+ lightning:{name:'Blitzkanone',cost:520,range:170,damage:42,rate:1.05,color:'#bda2ff'},
+ laser:{name:'Laserturm',cost:850,range:205,damage:80,rate:1.25,color:'#ff7e9c'}
+};
+let castleGold=180,castleLives=20,castleWaveNo=0,castleKills=0,castleTowers=[],castleEnemies=[],castleShots=[],castleSelectedType='arrow',castleSelectedTower=-1,castleRunning=false,castlePaused=false,castleSpawnLeft=0,castleSpawnClock=0,castleLastFrame=0,castleFrame=0,castleGameOver=false,castleGameSpeed=1,castleTheme='midnight';
+const castleThemes={midnight:{bg:'#15151d',grid:'#24242e',path:'#55545d',edge:'#777680',grass:'#1b1b24'},meadow:{bg:'#345a3b',grid:'#47734a',path:'#9b875d',edge:'#d0b98b',grass:'#3e7045'},desert:{bg:'#6b513a',grid:'#856747',path:'#c6a06b',edge:'#e0bd8a',grass:'#98754d'},ice:{bg:'#263b4a',grid:'#385568',path:'#8299a5',edge:'#c2d7e4',grass:'#304b5c'}};
+function castlePathPoint(progress){let dist=0;const lengths=[];for(let i=1;i<castlePath.length;i++){const a=castlePath[i-1],b=castlePath[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);lengths.push(l);dist+=l;}let d=Math.max(0,Math.min(.9999,progress))*dist;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]){const a=castlePath[i],b=castlePath[i+1],t=d/lengths[i];return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t};}d-=lengths[i];}return{x:750,y:300};}
+function castleDistanceToPath(x,y){let best=9999;for(let i=1;i<castlePath.length;i++){const a=castlePath[i-1],b=castlePath[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy));}return best;}
+function castleDraw(){const c=castleCtx,t=castleThemes[castleTheme];c.clearRect(0,0,760,460);c.fillStyle=t.bg;c.fillRect(0,0,760,460);c.strokeStyle=t.grid;c.lineWidth=1;for(let x=0;x<760;x+=32){c.beginPath();c.moveTo(x,0);c.lineTo(x,460);c.stroke();}for(let y=0;y<460;y+=32){c.beginPath();c.moveTo(0,y);c.lineTo(760,y);c.stroke();}
+ c.lineCap='round';c.lineJoin='round';c.beginPath();castlePath.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=t.edge;c.lineWidth=76;c.stroke();c.strokeStyle=t.path;c.lineWidth=64;c.stroke();
+ for(let i=0;i<castlePath.length-1;i++){const a=castlePath[i],b=castlePath[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=12;d<len;d+=22){const x=a[0]+(b[0]-a[0])*d/len,y=a[1]+(b[1]-a[1])*d/len;c.fillStyle='#ffffff18';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();}}
+ // Burg am Ausgang
+ c.fillStyle='#aeb5c3';c.fillRect(676,270,62,70);c.fillStyle='#d9dee8';c.fillRect(687,250,18,90);c.fillRect(711,250,18,90);c.fillRect(674,260,66,15);c.fillStyle='#697384';c.fillRect(699,306,17,34);c.fillStyle='#e7eaf0';c.fillRect(690,280,8,12);c.fillRect(718,280,8,12);c.fillStyle='#bd4d59';for(const x of [686,710,734]){c.beginPath();c.moveTo(x-9,260);c.lineTo(x,238);c.lineTo(x+9,260);c.fill();}
+ // Türme
+ castleTowers.forEach((q,i)=>{c.save();c.translate(q.x,q.y);c.fillStyle='#0008';c.beginPath();c.ellipse(2,12,17,8,0,0,Math.PI*2);c.fill();c.fillStyle=castleTypes[q.type].color;c.fillRect(-10,-14,20,25);c.fillStyle='#25252c';c.fillRect(-5,-21,10,9);c.fillStyle='#f6f6f6';c.beginPath();c.arc(0,-7,4,0,Math.PI*2);c.fill();c.strokeStyle=q.level>1?'#fff0a0':'#30303a';c.lineWidth=2;c.strokeRect(-12,-16,24,29);if(i===castleSelectedTower){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,0,20,0,Math.PI*2);c.stroke();c.strokeStyle='#ffffff55';c.beginPath();c.arc(0,0,castleTypes[q.type].range,0,Math.PI*2);c.stroke();}c.restore();});
+ // Gegner
+ castleEnemies.forEach(e=>{const p=castlePathPoint(e.progress);c.fillStyle='#0007';c.beginPath();c.ellipse(p.x,p.y+9,12,5,0,0,Math.PI*2);c.fill();c.fillStyle=e.slow>0?'#85dff2':e.color;c.beginPath();c.arc(p.x,p.y,11,0,Math.PI*2);c.fill();c.fillStyle='#17171c';c.fillRect(p.x-5,p.y-2,3,3);c.fillRect(p.x+3,p.y-2,3,3);c.fillStyle='#25252a';c.fillRect(p.x-12,p.y-18,24,4);c.fillStyle='#80d58c';c.fillRect(p.x-12,p.y-18,24*Math.max(0,e.hp/e.maxHp),4);});
+ castleShots.forEach(s=>{c.fillStyle=s.color;c.beginPath();c.arc(s.x,s.y,4,0,Math.PI*2);c.fill();});
+ // Wegstart
+ c.fillStyle='#d7d9df';c.fillRect(0,91,16,48);c.fillStyle='#34343c';c.fillRect(4,98,8,34);
 }
-function startCastleWatch(){
- if(castleTimer)clearTimeout(castleTimer);
- castleActive=true;castleHealth=3;castleScore=0;castleWave=1;castleLeft=10;castleTarget=-1;
- document.getElementById('castleHealth').textContent=castleHealth;
- document.getElementById('castleScore').textContent=castleScore;
- document.getElementById('castleWave').textContent=castleWave;
- document.getElementById('castleStart').disabled=true;
- document.getElementById('castleStatus').textContent='Der Sturm beginnt – tippe die Wolken an!';
- resetCastleBoard();showCastleCloud();
-}
-function showCastleCloud(){
- if(!castleActive)return;
- if(castleLeft<=0){
-  castleWave++;castleLeft=10;
-  document.getElementById('castleWave').textContent=castleWave;
-  document.getElementById('castleStatus').textContent='Super! Die nächste Welle kommt.';
- }
- const cells=[...document.querySelectorAll('[data-castle-cell]')];
- castleTarget=Math.floor(Math.random()*cells.length);
- const b=cells[castleTarget];b.textContent='☁️';b.disabled=false;b.style.background='#fff3c4';
- const speed=Math.max(420,1050-(castleWave-1)*65);
- castleTimer=setTimeout(()=>{
-  if(!castleActive||castleTarget<0)return;
-  b.textContent='🌿';b.disabled=false;b.style.background='#dff1f7';
-  castleTarget=-1;castleHealth--;
-  document.getElementById('castleHealth').textContent=castleHealth;
-  if(castleHealth<=0){endCastleWatch();return;}
-  castleLeft--;showCastleCloud();
- },speed);
-}
-function catchCastleCloud(button){
- if(!castleActive||button.textContent!=='☁️')return;
- if(castleTimer)clearTimeout(castleTimer);
- button.textContent='💧';button.disabled=true;button.style.background='#b8e4f5';
- castleTarget=-1;castleScore++;
- document.getElementById('castleScore').textContent=castleScore;
- document.getElementById('castleStatus').textContent='Gut aufgepasst! Die Burg bleibt trocken.';
- castleLeft--;castleTimer=setTimeout(showCastleCloud,180);
-}
-function endCastleWatch(){
- castleActive=false;if(castleTimer)clearTimeout(castleTimer);castleTimer=null;castleTarget=-1;
- document.getElementById('castleStart').disabled=false;
- document.getElementById('castleStatus').textContent='Der Sturm ist vorbei! Du hast '+castleScore+' Wolken abgefangen. Starte für eine neue Runde.';
- document.querySelectorAll('[data-castle-cell]').forEach(b=>b.disabled=true);
-}
-document.querySelectorAll('[data-castle-cell]').forEach(b=>{
- b.addEventListener('click',()=>catchCastleCloud(b));
-});
-function stopCastleWatch(){
- castleActive=false;if(castleTimer)clearTimeout(castleTimer);castleTimer=null;castleTarget=-1;
-}
+function castleUi(){['castleHealth','castleScore','castleWave','castleGold','castleWallet'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const val=id==='castleHealth'?castleLives:id==='castleScore'?castleKills:id==='castleWave'?castleWaveNo+' / 30':castleGold;el.textContent=val;});const action=document.getElementById('castleMainAction');action.textContent=castleGameOver?'Neue Partie starten':castleRunning?(castlePaused?'Weiter spielen':'Welle läuft …'):'Welle '+(castleWaveNo+1)+' starten';action.disabled=castleRunning&&!castlePaused;document.querySelectorAll('[data-castle-tower]').forEach(b=>b.classList.toggle('selected',b.dataset.castleTower===castleSelectedType));const info=document.getElementById('castleSelectedInfo');if(castleSelectedTower>=0&&castleTowers[castleSelectedTower]){const q=castleTowers[castleSelectedTower];info.textContent=castleTypes[q.type].name+' · Stufe '+q.level+' · '+Math.round(castleTypes[q.type].damage*(1+(q.level-1)*.45))+' Schaden';}else info.textContent=castleTypes[castleSelectedType].name+' ausgewählt. Klicke auf eine freie Fläche im Spielfeld.';}
+function castleChooseTower(type){castleSelectedType=type;castleSelectedTower=-1;castleUi();}
+function castleSetSkin(skin){if(!castleThemes[skin])return;castleTheme=skin;document.querySelectorAll('.castle-skin').forEach(b=>b.classList.toggle('active',b.dataset.skin===skin));castleDraw();}
+function castleStartWave(){if(castleGameOver){castleReset();return;}if(castleRunning){if(castlePaused){castlePaused=false;document.getElementById('castleStatus').textContent='Weiter geht’s – verteidige die Burg!';}castleUi();return;}if(castleWaveNo>=30)return;castleWaveNo++;castleSpawnLeft=7+Math.floor(castleWaveNo*1.35);castleSpawnClock=0;castleRunning=true;castlePaused=false;document.getElementById('castleStatus').textContent='Welle '+castleWaveNo+' ist unterwegs!';castleUi();}
+function castlePause(){if(!castleRunning)return;castlePaused=!castlePaused;document.getElementById('castleStatus').textContent=castlePaused?'Spiel pausiert.':'Die Verteidigung läuft weiter.';castleUi();}
+function castleSpeed(){castleGameSpeed=castleGameSpeed===1?2:1;document.querySelector('[onclick="castleSpeed()"]').textContent=castleGameSpeed+'× Tempo';}
+function castleUpgradeSelected(){const q=castleTowers[castleSelectedTower];if(!q){document.getElementById('castleStatus').textContent='Wähle zuerst einen Turm auf dem Spielfeld aus.';return;}const cost=Math.round(castleTypes[q.type].cost*(.65+q.level*.4));if(castleGold<cost){document.getElementById('castleStatus').textContent='Dafür brauchst du '+cost+' Kristalle.';return;}if(q.level>=5){document.getElementById('castleStatus').textContent='Dieser Turm hat bereits die höchste Stufe.';return;}castleGold-=cost;q.level++;castleUi();document.getElementById('castleStatus').textContent='Turm auf Stufe '+q.level+' verbessert.';}
+function castlePlaceTower(x,y){if(castleDistanceToPath(x,y)<55||x>650&&y>235){document.getElementById('castleStatus').textContent='Hier ist kein Platz – halte etwas Abstand zum Weg.';return;}if(castleTowers.some(q=>Math.hypot(q.x-x,q.y-y)<35)){document.getElementById('castleStatus').textContent='Hier steht bereits ein Turm.';return;}const type=castleTypes[castleSelectedType];if(castleGold<type.cost){document.getElementById('castleStatus').textContent='Du brauchst '+type.cost+' Kristalle für diesen Turm.';return;}castleGold-=type.cost;castleTowers.push({x,y,type:castleSelectedType,level:1,cooldown:0});castleSelectedTower=castleTowers.length-1;castleUi();document.getElementById('castleStatus').textContent=type.name+' wurde platziert.';}
+function castleSpawn(){const wave=castleWaveNo,heavy=wave%5===0;const hp=34+wave*13;castleEnemies.push({progress:0,hp:heavy?hp*3:hp,maxHp:heavy?hp*3:hp,speed:(.035+wave*.0016)*(heavy?.7:1),slow:0,color:heavy?'#c17d69':wave%3===0?'#a98bd4':'#c5c7d0',reward:heavy?35:12});}
+function castleFinishWave(){castleRunning=false;castleGold+=50+castleWaveNo*9;document.getElementById('castleStatus').textContent=castleWaveNo>=30?'Alle 30 Wellen geschafft – deine Burg ist sicher!':'Welle geschafft! +'+(50+castleWaveNo*9)+' Kristalle. Bereite die nächste Welle vor.';if(castleWaveNo>=30){castleGameOver=true;document.getElementById('castleMainAction').textContent='Neue Partie starten';}castleUi();}
+function castleEndGame(){castleRunning=false;castlePaused=false;castleGameOver=true;document.getElementById('castleStatus').textContent='Die Burg wurde eingenommen. Starte eine neue Partie und probiere eine andere Verteidigung.';castleUi();}
+function castleReset(){castleRunning=false;castlePaused=false;castleGameOver=false;castleGold=180;castleLives=20;castleWaveNo=0;castleKills=0;castleTowers=[];castleEnemies=[];castleShots=[];castleSelectedTower=-1;castleSelectedType='arrow';castleUi();castleDraw();document.getElementById('castleStatus').textContent='Neue Partie bereit. Platziere Türme und starte Welle 1.';}
+function castleTick(ts){if(!document.getElementById('castlewatch')?.classList.contains('active')){requestAnimationFrame(castleTick);return;}const dt=Math.min(.05,(ts-castleLastFrame)/1000||0);castleLastFrame=ts;if(castleRunning&&!castlePaused&&!castleGameOver){const step=dt*castleGameSpeed;castleSpawnClock+=step;if(castleSpawnLeft>0&&castleSpawnClock>.92){castleSpawnClock=0;castleSpawnLeft--;castleSpawn();}castleEnemies.forEach(e=>{e.progress+=e.speed*step;if(e.slow>0)e.slow-=step;});for(const q of castleTowers){q.cooldown-=step;if(q.cooldown<=0){const def=castleTypes[q.type],p=castleEnemies.map(e=>({e,p:castlePathPoint(e.progress)})).filter(o=>Math.hypot(o.p.x-q.x,o.p.y-q.y)<def.range).sort((a,b)=>b.e.progress-a.e.progress)[0];if(p){q.cooldown=def.rate;const dmg=def.damage*(1+(q.level-1)*.45);p.e.hp-=dmg;if(q.type==='frost')p.e.slow=1.2;if(q.type==='cannon'||q.type==='lightning'){castleEnemies.forEach(e=>{if(e!==p.e){const z=castlePathPoint(e.progress);if(Math.hypot(z.x-p.p.x,z.y-p.p.y)<q.type==='cannon'?45:70)e.hp-=dmg*.35;}});}castleShots.push({x:q.x,y:q.y,tx:p.p.x,ty:p.p.y,t:0,color:def.color});}}}castleShots.forEach(s=>s.t+=step*5);castleShots=castleShots.filter(s=>s.t<1);castleEnemies=castleEnemies.filter(e=>{if(e.hp<=0){castleGold+=e.reward;castleKills++;return false;}if(e.progress>=1){castleLives--;if(castleLives<=0)castleEndGame();return false;}return true;});if(castleRunning&&castleSpawnLeft===0&&castleEnemies.length===0)castleFinishWave();castleUi();}castleDraw();requestAnimationFrame(castleTick);}
+castleCanvas.addEventListener('click',e=>{const r=castleCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*760/r.width,y=(e.clientY-r.top)*460/r.height;let found=-1;castleTowers.forEach((q,i)=>{if(Math.hypot(q.x-x,q.y-y)<20)found=i;});if(found>=0){castleSelectedTower=found;castleUi();castleDraw();}else{castleSelectedTower=-1;castlePlaceTower(x,y);castleDraw();}});
+castleUi();castleDraw();requestAnimationFrame(castleTick);
+function stopCastleWatch(){castleRunning=false;castlePaused=true;}
 
 /* KRITZEL-BATTLE – Zeichenfläche */
 let doodleColor='#111827',doodleDrawing=false,doodleLast=null;
