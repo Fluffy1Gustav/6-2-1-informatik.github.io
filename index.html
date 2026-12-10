@@ -1215,6 +1215,43 @@ body.game-view .game.active{margin-top:12px;min-height:65vh}
 footer{color:#777d88}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+/* 7-1-3 PREMIUM UI SYSTEM – einheitliches Design für alle Spiele */
+:root{--ui-bg:#080d17;--ui-panel:#101a2a;--ui-panel-2:#142238;--ui-line:rgba(151,177,214,.16);--ui-muted:#8fa1ba;--ui-text:#edf3fc;--ui-accent:#73a7ff;--ui-glow:0 18px 55px rgba(0,0,0,.28)}
+body{background-color:#080d17}
+.panel.game:not(.tycoon-screen){position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 12% 0%,rgba(54,101,166,.14),transparent 38%),linear-gradient(145deg,#111c2d 0%,#0b1422 68%,#0a111d 100%);border:1px solid var(--ui-line);border-radius:22px;box-shadow:var(--ui-glow);padding:clamp(18px,3vw,34px);color:var(--ui-text)}
+.panel.game:not(.tycoon-screen):before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgba(115,167,255,.75),rgba(106,218,206,.45),transparent);opacity:.8;pointer-events:none}
+.panel.game h2,.panel.game h3{color:#f4f7ff;letter-spacing:-.035em;font-weight:750}
+.panel.game h2{font-size:clamp(25px,3vw,36px);margin:0 0 10px}
+.panel.game>p,.panel.game .stats,.panel.game .message{color:#9eafc7;line-height:1.65}
+.panel.game button,.panel.game select,.panel.game input,.panel.game textarea{font:inherit}
+.panel.game button{border:1px solid rgba(133,169,221,.22);border-radius:11px;background:linear-gradient(180deg,#233a59,#182a43);color:#f4f7ff;padding:11px 16px;font-weight:650;transition:transform .18s ease,border-color .18s ease,filter .18s ease,box-shadow .18s ease;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+.panel.game button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(128,179,255,.7);filter:brightness(1.12);box-shadow:0 9px 22px rgba(0,0,0,.25)}
+.panel.game button:active:not(:disabled){transform:translateY(0)}
+.panel.game button:disabled{opacity:.42;cursor:not-allowed}
+.panel.game select,.panel.game input,.panel.game textarea{background:#0b1524!important;border:1px solid rgba(141,168,207,.24)!important;color:#eaf1fc!important;border-radius:10px;padding:10px 12px;outline:none}
+.panel.game select:focus,.panel.game input:focus,.panel.game textarea:focus{border-color:#75aaff!important;box-shadow:0 0 0 3px rgba(93,151,240,.13)}
+.panel.game canvas{max-width:100%;border-radius:14px}
+.panel.game [class*="card"],.panel.game [class*="tile"],.panel.game [class*="stat"],.panel.game [class*="box"]:not(.bj-table){border-color:var(--ui-line)}
+.panel.game .playing-card{background:linear-gradient(145deg,#f9fbff,#dce6f4);color:#17243a;border:1px solid #b8c8dd;border-radius:13px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.panel.game .message{background:rgba(90,133,190,.09);border:1px solid var(--ui-line);border-radius:12px;padding:12px 15px}
+.panel.game .bj-table{border:1px solid rgba(181,205,232,.16);box-shadow:inset 0 0 50px rgba(0,0,0,.22),0 18px 45px rgba(0,0,0,.22)}
+.panel.game .bj-header{margin-bottom:20px}
+.panel.game .bj-label,.panel.game .castle-eyebrow{letter-spacing:.16em;font-size:10px;font-weight:800;color:#8fb7ed}
+.panel.game .castle-game{gap:20px}
+.panel.game .castle-stage{border:1px solid rgba(143,180,228,.22);border-radius:17px;box-shadow:0 15px 40px rgba(0,0,0,.3);overflow:hidden}
+.panel.game .castle-title{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em}
+.panel.game .castle-stat{background:linear-gradient(145deg,#17263b,#101b2c);border:1px solid var(--ui-line);border-radius:12px;padding:13px}
+.panel.game .castle-stat small{color:#91a5c1}
+.panel.game .castle-stat b{color:#f2f6ff}
+.panel.game .castle-side,.panel.game .castle-controls{background:linear-gradient(160deg,#142238,#0e1828);border:1px solid var(--ui-line);border-radius:16px}
+.panel.game .plinko-wrap,.panel.game #minesBoard,.panel.game #chessBoard{filter:drop-shadow(0 12px 22px rgba(0,0,0,.18))}
+.panel.game #chessBoard{border:5px solid #273c58!important;border-radius:12px!important}
+.panel.game #minesBoard button{aspect-ratio:1;min-width:0}
+.panel.game .money-board-header,.panel.game .money-list-heading{color:#eaf1fc}
+@media(max-width:700px){.panel.game:not(.tycoon-screen){padding:17px 13px;border-radius:16px}.panel.game h2{font-size:26px}.panel.game button{padding:10px 13px}.panel.game .castle-game{gap:12px}}
+@media(prefers-reduced-motion:reduce){.panel.game button{transition:none}}
+
 </style>
 </head>
 
