@@ -620,7 +620,7 @@ input::placeholder,textarea::placeholder{color:#8390a5}
 .intro-content h1 span{color:#7edcff;text-shadow:0 0 28px #3ab8ee66}
 .intro-content p{max-width:620px;margin:0 auto;color:#b5c8dc;font-size:clamp(14px,2vw,17px);line-height:1.65}
 .intro-loading{width:min(240px,70%);height:3px;margin:30px auto 0;background:#ffffff20;border-radius:9px;overflow:hidden}
-.intro-loading i{display:block;width:100%;height:100%;background:#79dcff;transform:scaleX(0);transform-origin:left;animation:introProgress 3.2s .35s ease-in-out forwards;box-shadow:0 0 12px #79dcff}
+.intro-loading i{display:block;width:100%;height:100%;background:#79dcff;transform:scaleX(0);transform-origin:left;animation:introProgress 38.5s .5s cubic-bezier(.16,1,.3,1) forwards;box-shadow:0 0 12px #79dcff}
 #arcadeIntro.leaving{animation:introExit .85s cubic-bezier(.7,0,.2,1) forwards;pointer-events:none}
 body.intro-lock{overflow:hidden}
 body.intro-lock #arcadeApp{pointer-events:none;user-select:none}
@@ -1411,6 +1411,65 @@ input::placeholder,textarea::placeholder{color:#777!important}
 footer{color:#777!important}
 
 </style>
+
+<style id="cinematic-intro-upgrade">
+/* CINEMATIC INTRO – 39-second global network sequence */
+#arcadeIntro{
+ background:
+  radial-gradient(ellipse at 50% 42%,#142b3a 0%,#080e14 43%,#020304 78%),
+  #020304;
+}
+#arcadeIntro:before{
+ width:min(94vw,980px);
+ border-color:#83d9ff30;
+ box-shadow:0 0 0 24px #65d8ff0a,0 0 0 66px #65d8ff07,0 0 0 132px #65d8ff04,0 0 90px #2b9ecb18;
+ animation:introOrbit 42s linear infinite;
+}
+#arcadeIntro:after{
+ width:min(72vw,720px);
+ border:1px dashed #8de5ff35;
+ box-shadow:0 0 0 18px #65d8ff08,0 0 65px #2b9ecb14;
+ animation:introOrbit 29s linear infinite reverse;
+}
+.intro-content{position:relative;z-index:1;max-width:980px;animation:introTextIn 2.2s .8s both}
+.intro-kicker{color:#a7d8ed;letter-spacing:5px;text-shadow:0 0 18px #61cfff55}
+.intro-globe{
+ width:clamp(210px,32vw,310px);
+ margin:30px auto 34px;
+ background:
+  radial-gradient(ellipse at 32% 24%,#d4f5ff 0%,#5fb8d5 8%,#176887 31%,#07344e 61%,#03101e 82%);
+ box-shadow:inset -35px -25px 48px #000b,inset 12px 8px 26px #d4f7ff44,0 0 38px #43b9e855,0 0 110px #1e91c833;
+ animation:introGlobe 7s cubic-bezier(.2,.75,.2,1) both;
+}
+.intro-globe:before{
+ inset:-13% -20%;
+ border:1px solid #9deaffaa;
+ transform:rotate(-25deg) scaleY(.48);
+ box-shadow:0 0 18px #65d8ff77,0 0 48px #65d8ff30;
+}
+.intro-globe:after{
+ background:
+  repeating-linear-gradient(90deg,transparent 0 19%,#a9eeff20 19.5% 20%,transparent 20.5% 39%),
+  repeating-linear-gradient(0deg,transparent 0 19%,#a9eeff18 19.5% 20%,transparent 20.5% 39%);
+}
+.intro-content h1{letter-spacing:-2.5px;text-shadow:0 8px 35px #000b}
+.intro-content h1 span{color:#9edcf4;text-shadow:0 0 32px #42c8ff77}
+.intro-content p{color:#c0d0d9}
+.intro-loading{width:min(360px,75%);height:4px;margin-top:38px;background:#d9f4ff1b;box-shadow:0 0 22px #55bce522}
+.intro-loading i{background:linear-gradient(90deg,#397d9b,#a8eaff,#e4faff);box-shadow:0 0 18px #79dcff,0 0 38px #79dcff66}
+#arcadeIntro.show .intro-content h1{animation:introTextIn 1.8s 2.5s both}
+#arcadeIntro.show .intro-content p{animation:introTextIn 1.8s 4s both}
+#arcadeIntro.show .intro-kicker{animation:introTextIn 1.5s .4s both}
+@media(max-width:600px){
+ .intro-globe{width:clamp(190px,55vw,250px);margin:24px auto}
+ #arcadeIntro:before{width:125vw}
+ #arcadeIntro:after{width:95vw}
+}
+@media(prefers-reduced-motion:reduce){
+ #arcadeIntro:before,#arcadeIntro:after{animation:none!important}
+ .intro-content h1,.intro-content p,.intro-kicker{animation:none!important}
+}
+</style>
 </head>
 
 <body>
@@ -2118,7 +2177,7 @@ function playArcadeIntro(){
  intro.classList.remove('leaving');
  intro.classList.add('show');
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const duration=reduced?120:3900;
+ const duration=reduced?120:39000;
  window.setTimeout(()=>{
   intro.classList.add('leaving');
   document.body.classList.add('arcade-ready');
