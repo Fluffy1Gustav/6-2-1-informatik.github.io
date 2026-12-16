@@ -1470,6 +1470,62 @@ footer{color:#777!important}
  .intro-content h1,.intro-content p,.intro-kicker{animation:none!important}
 }
 </style>
+
+<style id="cinematic-intro-detail">
+/* CINEMATIC EARTH + NETWORK SEQUENCE */
+#arcadeIntro{
+ background:
+  radial-gradient(ellipse at 50% 42%,#163c50 0%,#09131d 34%,#03070c 72%),
+  #020304;
+}
+#arcadeIntro.show{animation:introBackdrop 1.1s ease both}
+.intro-content{max-width:1000px}
+.intro-globe{
+ isolation:isolate;overflow:visible;
+ background:radial-gradient(circle at 35% 25%,#a7edff 0%,#2685a8 20%,#075074 53%,#031329 78%);
+ box-shadow:inset -38px -28px 55px #000c,inset 10px 8px 24px #d9faff55,0 0 45px #54d4ff88,0 0 125px #1688c866;
+}
+.intro-earth-map{
+ position:absolute;inset:0;width:100%;height:100%;border-radius:50%;
+ filter:drop-shadow(0 0 7px #65e2ff88);
+ animation:introMapDrift 18s linear infinite;
+}
+.intro-earth-atmosphere{
+ position:absolute;inset:-3%;border-radius:50%;
+ border:2px solid #b9efff9c;
+ box-shadow:0 0 16px #75dfffaa,inset 0 0 20px #6edaff44;
+ pointer-events:none;
+}
+.intro-globe:after{
+ z-index:2;
+ background:linear-gradient(110deg,transparent 28%,#d9faff0b 42%,#d9faff55 49%,#d9faff0b 55%,transparent 68%);
+ animation:introScan 5.5s ease-in-out infinite;
+}
+.intro-globe:before{
+ z-index:3;
+ border-width:2px;
+ animation:introSatellite 6s ease-in-out infinite;
+}
+#arcadeIntro:before{
+ border-color:#8de5ff28;
+ box-shadow:0 0 0 28px #65d8ff09,0 0 0 74px #65d8ff06,0 0 0 142px #65d8ff03,0 0 100px #2b9ecb22;
+}
+#arcadeIntro:after{
+ border-color:#b4edff24;
+ box-shadow:0 0 0 20px #65d8ff06,0 0 80px #2b9ecb20;
+}
+.intro-content h1{animation:introTextIn 1.2s 1.2s both!important}
+.intro-content p{animation:introTextIn 1.2s 2s both!important}
+.intro-kicker{animation:introTextIn 1s .25s both!important}
+.intro-loading{height:4px;box-shadow:0 0 24px #6bdcff33}
+.intro-loading i{animation:introProgress 5.5s .25s cubic-bezier(.16,1,.3,1) forwards!important}
+@keyframes introMapDrift{from{transform:translateX(-2%) scale(1.04)}to{transform:translateX(2%) scale(1.04)}}
+@keyframes introScan{0%,100%{opacity:.15;transform:rotate(0)}50%{opacity:.9;transform:rotate(180deg)}}
+@keyframes introSatellite{0%,100%{transform:rotate(-25deg) scaleY(.48)}50%{transform:rotate(155deg) scaleY(.48)}}
+@media(prefers-reduced-motion:reduce){
+ .intro-earth-map,.intro-globe:before,.intro-globe:after{animation:none!important}
+}
+</style>
 </head>
 
 <body>
@@ -1488,7 +1544,28 @@ footer{color:#777!important}
 <div id="arcadeIntro" aria-hidden="true">
  <div class="intro-content">
   <div class="intro-kicker">GLOBAL ARCADE NETWORK · 7-1-3</div>
-  <div class="intro-globe" aria-hidden="true"></div>
+  <div class="intro-globe" aria-hidden="true">
+   <svg class="intro-earth-map" viewBox="0 0 300 300" role="presentation">
+    <defs><clipPath id="introEarthClip"><circle cx="150" cy="150" r="145"/></clipPath><radialGradient id="introOcean" cx="34%" cy="25%"><stop offset="0" stop-color="#80dfff"/><stop offset=".35" stop-color="#16749b"/><stop offset="1" stop-color="#03152b"/></radialGradient></defs>
+    <g clip-path="url(#introEarthClip)">
+     <circle cx="150" cy="150" r="145" fill="url(#introOcean)"/>
+     <g fill="#4d9d83" stroke="#a4e7c2" stroke-opacity=".3" stroke-width="1.5">
+      <path d="M37 67l19-20 24-7 13 9 23-3 15 13-7 16-18 6-7 19-16 7-5 25-16 7-8-17-15-8-5-21-14-9z"/>
+      <path d="M95 143l18 5 12 17-3 22-13 18-3 28-14 25-13-14 4-25-10-18 6-22-9-18z"/>
+      <path d="M145 58l22-12 25 6 13 17 25 5 12 17-11 13-22-5-9 13-20-4-10-16-18 2-13-15z"/>
+      <path d="M163 119l25-10 26 10 14 20-8 22-17 8-8 28-18 17-18-10-7-28-15-20 8-23z"/>
+      <path d="M225 202l20-10 17 13-4 18-23 8-14-12z"/>
+      <path d="M55 245l14-7 13 10-7 16-17-3z"/>
+     </g>
+     <g fill="none" stroke="#b9edff" stroke-opacity=".24" stroke-width="1">
+      <ellipse cx="150" cy="150" rx="62" ry="145"/><ellipse cx="150" cy="150" rx="112" ry="145"/>
+      <path d="M8 105Q150 150 292 105M4 150H296M8 195Q150 150 292 195"/>
+     </g>
+     <g fill="#d9faff"><circle cx="83" cy="91" r="2"/><circle cx="189" cy="130" r="2"/><circle cx="213" cy="183" r="2"/><circle cx="117" cy="218" r="1.8"/></g>
+    </g>
+   </svg>
+   <span class="intro-earth-atmosphere"></span>
+  </div>
   <h1>Eine Welt.<br><span>Unendliche Spiele.</span></h1>
   <p>Willkommen in deiner digitalen Game-Welt. Entdecke Spiele, baue deine eigene Insel und tritt der 7-1-3 Community bei.</p>
   <div class="intro-loading"><i></i></div>
