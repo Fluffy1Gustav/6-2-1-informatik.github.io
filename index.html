@@ -1525,6 +1525,63 @@ footer{color:#777!important}
 @media(prefers-reduced-motion:reduce){
  .intro-earth-map,.intro-globe:before,.intro-globe:after{animation:none!important}
 }
+
+/* VIRAL TYCOON POLISH – immersive island, clear progression, touch-first */
+#tycoon.tycoon-screen{background:#070809!important;border:1px solid #25282c!important;border-radius:22px!important;padding:clamp(10px,1.5vw,20px)!important}
+#tycoon .tycoon-layout{grid-template-columns:minmax(0,1.78fr) minmax(320px,1fr);gap:16px}
+#tycoon .island-area{min-height:690px;border:1px solid #303b36;background:radial-gradient(ellipse at 50% 34%,#294d42 0%,#172b27 36%,#0b1110 78%,#070a09 100%);box-shadow:inset 0 1px 0 #ffffff18,0 24px 70px #0009;border-radius:22px}
+#tycoon .island-area:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#ffffff0b,transparent 35%,transparent 70%,#9ee7c008);z-index:0}
+#tycoon .tycoon-hud{top:18px;left:18px;right:18px}
+#tycoon .tycoon-cashbox{background:linear-gradient(145deg,#101b17ed,#080d0bed);border:1px solid #a8e6c52b;box-shadow:0 12px 35px #0008,inset 0 1px #ffffff12;border-radius:17px}
+#tycoon .tycoon-cashbox strong{font-variant-numeric:tabular-nums;letter-spacing:-1.4px}
+#tycoon .tycoon-cashbox span{color:#7ee0a4}
+#tycoon .tycoon-stars-pill{background:#17140bde;border-color:#e4bd5b55;color:#f5d477}
+#tycoon .island-title{position:relative;z-index:1;margin-top:88px;font-size:15px;font-weight:900;letter-spacing:3px;color:#e8f4ec;text-shadow:0 2px 16px #000}
+#tycoon .island-help{position:relative;z-index:1;color:#b1c8bb}
+#tycoon #island3D{position:relative;z-index:1;flex:1;min-height:410px;height:clamp(390px,48vw,540px);border-radius:18px;background:radial-gradient(ellipse at 50% 52%,#355f52 0%,#18362e 44%,#0b1713 100%);box-shadow:inset 0 0 55px #0008,0 18px 45px #0007;border:1px solid #b7e5c21c;overflow:hidden}
+#tycoon #island3D canvas{filter:drop-shadow(0 18px 18px #0008)}
+#tycoon .island-level-line{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 10px;padding:8px 14px;border:1px solid #ffffff20;background:#07100de0;border-radius:999px;color:#c5d8cc;font-size:10px;letter-spacing:1.6px}
+#tycoon .island-level-line strong{color:#f4d477;font-size:15px}
+#tycoon .tycoon-collect-main{position:relative;z-index:2;width:100%;min-height:54px;border:1px solid #ffe3a26b!important;border-radius:15px!important;background:linear-gradient(110deg,#9b6b22,#d5a843 48%,#8d5d1d)!important;color:#160f05!important;font-weight:900!important;box-shadow:0 8px 28px #d49a3033,inset 0 1px #fff8!important;letter-spacing:.1px}
+#tycoon .tycoon-collect-main strong{color:#fff8df!important;font-variant-numeric:tabular-nums}
+#tycoon .build-menu{background:linear-gradient(160deg,#111313,#090a0a)!important;border:1px solid #303432!important;border-radius:20px!important;padding:14px!important;box-shadow:0 20px 55px #0008!important}
+#tycoon #tycoonBottomNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:5px;background:#070909;border:1px solid #ffffff12;border-radius:15px;margin-bottom:16px}
+#tycoon .tycoon-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:9px 3px!important;border:1px solid transparent!important;background:transparent!important;color:#9da9a1!important;border-radius:11px!important;box-shadow:none!important;font-size:18px!important}
+#tycoon .tycoon-tab span{font-size:10px;font-weight:800;letter-spacing:.2px}
+#tycoon .tycoon-tab[aria-selected="true"]{background:linear-gradient(145deg,#263a30,#17251e)!important;border-color:#78b88b55!important;color:#d9f6e1!important;box-shadow:inset 0 1px #ffffff12,0 5px 16px #0006!important}
+#tycoon .build-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 2px 10px}
+#tycoon .build-eyebrow{color:#8fbd9d!important;font-size:9px!important;letter-spacing:1.8px;font-weight:900}
+#tycoon .build-menu-heading h3{color:#f1f5f2!important;font-size:clamp(18px,2vw,23px)!important;letter-spacing:-.7px;margin:3px 0 0}
+#tycoon .build-count{color:#b6c8bc!important;background:#1a2820;border:1px solid #8fcba12c;border-radius:999px;padding:7px 9px;font-size:9px;font-weight:900;white-space:nowrap}
+#tycoon .tycoon-section-intro{color:#9ba9a0!important;font-size:12px;line-height:1.55}
+#tycoon #selectedPlot{color:#d9e8dd!important;background:#141b17;border:1px solid #ffffff12;border-radius:12px;padding:11px 12px;font-size:12px}
+#tycoon .building-option{position:relative;align-items:flex-start;gap:12px;margin:10px 0;padding:13px;background:linear-gradient(145deg,#1b211d,#101411)!important;border:1px solid #38463c!important;border-radius:15px!important;box-shadow:0 8px 22px #0005!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+#tycoon .building-option:hover{transform:translateY(-2px);border-color:#82bd91!important;box-shadow:0 13px 28px #0008!important}
+#tycoon .building-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#314b3a,#17261c);border:1px solid #9bd3a044;color:#d8f4df;font-size:15px;font-weight:900}
+#tycoon .building-info b{display:block;color:#f0f4f0!important;font-size:14px;letter-spacing:-.2px}
+#tycoon .building-info small{color:#9eaaa1!important;font-size:11px;line-height:1.45}
+#tycoon .building-category{color:#92c9a0!important;font-size:9px!important;letter-spacing:1.2px;font-weight:900}
+#tycoon .building-metrics{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#tycoon .building-metrics span{padding:6px 8px;border-radius:8px;background:#080d0a;border:1px solid #ffffff10;color:#89968d;font-size:9px}
+#tycoon .building-metrics strong{color:#dce9df;font-size:10px}
+#tycoon .tycoon-storage{color:#93a096!important;font-size:10px;margin-top:8px}
+#tycoon .building-buy{border-radius:10px!important;background:linear-gradient(145deg,#3b6247,#24402e)!important;border:1px solid #8ed3a455!important;color:#effff2!important;font-weight:850!important;padding:9px 11px!important;white-space:nowrap}
+#tycoon .building-buy:disabled{background:#202522!important;border-color:#353b37!important;color:#68716b!important;opacity:.8}
+#tycoon .building-details,#tycoon #buildingDetails{background:linear-gradient(145deg,#151d18,#0b100d)!important;border:1px solid #668b6b55!important;border-radius:16px!important;padding:13px!important}
+#tycoon .building-detail-head h3{color:#f0f5f0!important}
+#tycoon .building-detail-stats>div{background:#0b100d!important;border:1px solid #ffffff12!important;border-radius:12px!important}
+#tycoon .building-detail-stats strong{color:#dff4e3!important}
+#tycoon .building-upgrade-row button{background:linear-gradient(145deg,#355b40,#203b29)!important;border-color:#82bd8b55!important}
+#tycoon .building-storage-track{background:#080c09!important;border:1px solid #ffffff16!important;border-radius:99px!important;overflow:hidden}
+#tycoon .building-storage-track i{background:linear-gradient(90deg,#4d9b64,#b6e68a)!important;box-shadow:0 0 14px #83d78a66}
+#tycoon .tycoon-tab-view{animation:tycoonPanelIn .28s ease both}
+@keyframes tycoonPanelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#tycoon .tycoon-tag{background:#111914!important;border:1px solid #ffffff15!important;color:#b9c9bd!important;border-radius:10px!important}
+#tycoon .tycoon-exit{margin-top:14px;background:#171a18!important;border:1px solid #414844!important;color:#cbd5ce!important}
+@media(max-width:900px){#tycoon .tycoon-layout{grid-template-columns:minmax(0,1fr)}#tycoon .island-area{min-height:610px}#tycoon #island3D{height:clamp(340px,62vw,500px)}#tycoon .build-menu{min-width:0}}
+@media(max-width:600px){#tycoon.tycoon-screen{padding:8px!important}#tycoon .island-area{min-height:520px;padding:12px;border-radius:17px}#tycoon .tycoon-hud{top:10px;left:10px;right:10px}#tycoon .tycoon-cashbox{min-width:0;padding:9px 11px}#tycoon .tycoon-cashbox strong{font-size:22px}#tycoon .tycoon-stars-pill{padding:8px 10px;font-size:10px}#tycoon .island-title{margin-top:78px;font-size:12px}#tycoon #island3D{height:340px;min-height:320px}#tycoon .build-menu{padding:10px!important}#tycoon .building-option{gap:8px;padding:10px}#tycoon .building-icon{flex-basis:34px;width:34px;height:34px;font-size:12px}#tycoon .building-buy{padding:8px!important;font-size:11px!important}}
+@media(hover:none){#tycoon .building-option:hover{transform:none}}
+
 </style>
 </head>
 
